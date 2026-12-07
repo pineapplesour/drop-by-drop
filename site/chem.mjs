@@ -55,7 +55,7 @@ export function equivalenceVolume(acidM) { return acidM * ACID_ML / BASE_M; }
 // `flash`: the addition briefly turned the liquid pink where it landed, but swirling mixed it away (bulk still acidic).
 export function flaskColour(ph, flash) {
   if (ph < 8.2) return flash
-    ? { id: "flash", text: "Colourless. A pink flash appeared where the base landed, then faded when you swirled. You are close: add one drop at a time.", short: "colourless, pink flash faded" }
+    ? { id: "flash", text: "Colourless. A pink flash appeared where the base landed, then faded when you swirled. The end point is near.", short: "colourless, pink flash faded" }
     : { id: "clear", text: "Colourless.", short: "colourless" };
   if (ph < 9.0) return { id: "faint", text: "Faint pink that stays after swirling.", short: "faint pink, stays" };
   if (ph < 10.5) return { id: "pink", text: "Pink that stays after swirling.", short: "pink, stays" };

@@ -193,7 +193,7 @@ def main():
             wait(1.2, tick); pg.focus("#explore"); pg.keyboard.press("End"); tone_events()
             for _ in range(6): key("ArrowLeft", "Left arrow", tick); tone_events(); wait(0.45, tick)
         narrate("curve", curve)
-        pg.focus("#play"); key("Enter"); reader(); wait(3.0)
+        pg.focus("#play"); key("Enter"); reader(); wait(2.4)
         # 8 coach
         pg.evaluate("window.scrollTo({top: document.querySelector('#calc').offsetTop - 70, behavior: 'smooth'})")
         def coach(tick):

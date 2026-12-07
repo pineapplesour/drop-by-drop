@@ -9,11 +9,11 @@
  },
  {
   "id": "start",
-  "say": "In Drop by Drop, Mina, a made-up student, picks Lab 1 and sample A 1, and presses Start. Listen to her screen reader."
+  "say": "In Drop by Drop, Mina, a made-up student, picks Lab 1 and sample A 1, and presses Start."
  },
  {
   "id": "rough",
-  "say": "She adds one millilitre at a time. Every reading is spoken, and a tone plays. Higher pitch means higher pH."
+  "say": "She adds one millilitre at a time. Each reading is spoken, with a tone: higher pitch, higher pH."
  },
  {
   "id": "flash",

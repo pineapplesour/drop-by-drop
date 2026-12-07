@@ -19,7 +19,7 @@ Drop by Drop is the same lab as buttons, words, tones and a table:
 - **Repeat runs:** finished runs for a sample are kept and the app says when two end points agree within 0.10 mL (concordant).
 - **A plain text lab record** to download, for a braille display or to hand in.
 - **Teacher answer key** ([site/teacher.html](site/teacher.html), not linked from the lab): true values for any list of sample codes. It is public, so use codes for practice, not graded tests.
-- **Low bandwidth, shared devices:** about 62 KB for all pages (23 KB compressed), no external requests, works offline after the first visit, nothing leaves the device, one button forgets the lab and settings.
+- **Low bandwidth, shared devices:** about 64 KB for all pages (24 KB compressed), no external requests, works offline after the first visit, nothing leaves the device, one button forgets the lab and settings.
 - Text size up to 200%, high-contrast mode, visible focus, reduced motion respected.
 
 ## Before and after
@@ -40,7 +40,7 @@ Run `python3 e2e/smoke.py http://127.0.0.1:8080/ shots/ axe.min.js` with the sit
 - **Keyboard-only learner:** a script that only uses Tab, Enter, arrows and typing, and only "hears" the screen-reader live region, completes Lab 1 (end point 31.30 mL, answer 0.1252 mol/L vs. true 0.1250) and Lab 2 (0.0978 vs. 0.0977 mol/L, pKa read as 4.74). Transcripts of what it heard are saved.
 - **axe-core 4.14** (WCAG 2.2 A/AA rules + best practice): 0 violations on the fresh page, after a lab with the settings and table open, and in high contrast.
 - **Reflow:** no sideways scrolling at 320 px wide with 200% text, or at 390 px.
-- **Offline:** reload with the network off still runs the lab. All files together: 62 KB, 23 KB compressed (measured by `e2e/smoke.py`).
+- **Offline:** reload with the network off still runs the lab. All files together: 64 KB, 24 KB compressed (measured by `e2e/smoke.py`).
 - **Coach and state rules:** wrong end point does not reveal the answer and blocks later steps; undo clears stale marks; changing the lab without Start is announced.
 - `npm test`: the pH model against textbook values (0.100 M HCl: pH 1.00 at start, 7.00 at equivalence, 4.0 one drop before and 10.0 one drop after; 0.100 M acetic acid: 2.88 at start, 4.76 at half-equivalence, 8.73 at equivalence) that the indicator first stays pink within one drop of equivalence for both labs, and that the pink flash comes earlier for bigger additions.
 

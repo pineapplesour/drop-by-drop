@@ -126,7 +126,7 @@ TITLE = CARD % """<div style="font-size:26px;font-weight:700;color:#e0218a;margi
 <div style="font-size:24px;color:#4e5968;margin-top:28px">Learner: Mina (made up), 17, blind, uses a screen reader on a shared school laptop.<br>Task: find the concentration of an unknown acid. Barrier: a drag-and-watch virtual lab.</div>"""
 TESTED = CARD % """<div style="font-size:40px;font-weight:800;letter-spacing:-.02em;margin-bottom:24px">How it was tested</div>
 <div style="font-size:25px;line-height:1.6">Keyboard-only script finishes Lab 1 and Lab 2 using only screen-reader announcements (90 keys for Lab 1)<br>
-axe-core 4.14, WCAG 2.2 A/AA: 0 violations (fresh, after a lab, high contrast)<br>No sideways scrolling at 320 px with 200% text &middot; works offline &middot; 62 KB, 23 KB compressed</div>
+axe-core 4.14, WCAG 2.2 A/AA: 0 violations (fresh, after a lab, high contrast)<br>No sideways scrolling at 320 px with 200% text &middot; works offline &middot; 64 KB, 24 KB compressed</div>
 <div style="font-size:25px;line-height:1.6;margin-top:22px;color:#d22030;font-weight:700">Not yet tested with blind students or real screen readers on real devices.</div>"""
 CLOSE = CARD % """<div style="font-size:26px;font-weight:700;color:#e0218a;margin-bottom:24px">Drop by Drop</div>
 <div style="font-size:52px;font-weight:800;line-height:1.2;letter-spacing:-.03em">One lab,<br>one more door into chemistry.</div>

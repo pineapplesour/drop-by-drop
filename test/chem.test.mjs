@@ -69,6 +69,9 @@ test("number parsing accepts what learners type", () => {
   assert.equal(parseNumber("2.5e-3"), 0.0025);
   assert.equal(parseNumber("2.5 x 10^-3"), 0.0025);
   assert.equal(parseNumber("2.5×10-3"), 0.0025);
+  assert.equal(parseNumber("0,125"), 0.125);
+  assert.equal(parseNumber("0,100"), 0.1);
+  assert.equal(parseNumber("2.50 mmol"), 0.0025);
   assert.equal(parseNumber("2,5"), 2.5);
   assert.equal(parseNumber("25.00 mL"), 25);
   assert.equal(parseNumber("0.1 mol/L"), 0.1);

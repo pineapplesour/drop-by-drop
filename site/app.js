@@ -226,7 +226,7 @@ function renderCurve(pts) {
 function setExplore(sound) {
   const pts = S.points.length ? S.points : [reading(0)];
   const ex = $("#explore"), i = Math.min(+ex.value, pts.length - 1), p = pts[i];
-  const txt = `Reading ${i} of ${pts.length - 1}: ${fmt(p.v)} mL, pH ${phText(p.ph)}, ${p.col.short}`;
+  const txt = `Reading ${i + 1} of ${pts.length}: ${fmt(p.v)} mL, pH ${phText(p.ph)}, ${p.col.short}`;
   ex.setAttribute("aria-valuetext", txt);
   $("#explore-out").textContent = txt;
   if (sound) tone(p.ph, 0, 0.12, 0.14);
@@ -304,10 +304,11 @@ function check(id) {
     const near = pts.reduce((b, q) => (Math.abs(q.v - half) < Math.abs(b.v - half) ? q : b), pts[0]);
     if (Math.abs(near.v - half) > 1.0) { setFb(id, "no", `You have no reading near ${fmt(half)} mL (half of ${fmt(endUsed)} mL). Choose "Start again with the same code" below, add base to about ${fmt(half)} mL, then check again. Your end point is kept.`); return; }
     if (Math.abs(n - near.ph) > 0.015 && Math.abs(n - 4.76) < 0.006) { setFb(id, "no", `4.76 is the textbook value. What does your own reading at ${fmt(near.v)} mL show? Use the slider or the table.`); save(); return; }
-    if (Math.abs(n - near.ph) <= 0.015) {
+    const loose = Math.abs(n - near.ph) > 0.015 ? ` (To two decimal places your reading is ${phText(near.ph)}.)` : "";
+    if (Math.abs(n - near.ph) <= 0.05) {
       S.ok.pka = true;
       const lastStep = (() => { const i = pts.findIndex((r) => r.ph >= 8.2); return i > 0 ? pts[i].v - pts[i - 1].v : 0; })();
-      setFb(id, "ok", `Yes: your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}, so your pKa is about ${fmt(near.ph, 1)}. The textbook value is 4.76${Math.abs(near.v - half) > 0.05 ? `; your reading is ${fmt(Math.abs(near.v - half))} mL from exactly halfway, which explains a small difference` : ""}. Near halfway the curve is flat: adding base barely changes the pH. That is a buffer.${lastStep > 0.051 ? ` Your end point came from a ${fmt(lastStep)} mL addition, so halfway could be off by up to ${fmt(lastStep / 2)} mL; a run with single drops near the end gives a better pKa.` : ""}`);
+      setFb(id, "ok", `Yes: your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}, so your pKa is about ${fmt(near.ph, 1)}.${loose} The textbook value is 4.76${Math.abs(near.v - half) > 0.05 ? `; your reading is ${fmt(Math.abs(near.v - half))} mL from exactly halfway, which explains a small difference` : ""}. Near halfway the curve is flat: adding base barely changes the pH. That is a buffer.${lastStep > 0.051 ? ` Your end point came from a ${fmt(lastStep)} mL addition, so halfway could be off by up to ${fmt(lastStep / 2)} mL; a run with single drops near the end gives a better pKa.` : ""}`);
     } else setFb(id, "no", `Not quite. Your reading closest to ${fmt(half)} mL is at ${fmt(near.v)} mL. What pH does it show? Use the slider or the table.`);
     save();
   }

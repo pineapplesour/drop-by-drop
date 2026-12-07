@@ -95,13 +95,16 @@ export function parseNumber(text) {
   let s = String(text ?? "").trim().toLowerCase().replace(/\s+/g, "")
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (ch) => "0123456789-+"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺".indexOf(ch)]).replace(/−/g, "-");
   if (!s) return null;
+  let scale = 1;
+  if (/mmol$/.test(s)) { scale = 1e-3; s = s.slice(0, -4); }
   s = s.replace(/(mol\/l|mol\/dm3|mol|ml|l|m)$/, "");
   s = s.replace(/[×x*]10\^?\(?([+\-−]?\d+)\)?$/, (m, e) => "e" + e.replace("−", "-"));
+  if (/^[+-]?0,\d+$/.test(s)) s = s.replace(",", ".");   // "0,125": a leading zero means a decimal comma
   if (/^\d{1,3},\d{3}$/.test(s)) return null;   // "1,000": thousands or decimal? Ask again rather than guess.
   if (/^\d+,\d+(e[+-]?\d+)?$/.test(s)) s = s.replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(s)) return null;
   const n = Number(s);
-  return Number.isFinite(n) ? n : null;
+  return Number.isFinite(n) ? n * scale : null;
 }
 
 // Relative closeness check used by the calculation coach.

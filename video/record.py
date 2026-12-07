@@ -184,7 +184,7 @@ def main():
         narrate("end")
         for _ in range(10):
             key("Enter", "Enter"); wait(0.1)
-            if "end point" in pg.inner_text("#live"): break
+            if "your end point" in pg.inner_text("#live"): break
             tone_events(); wait(0.2)
         wait(0.1); reader()
         # 7 curve

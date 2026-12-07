@@ -67,15 +67,15 @@ def run_lab(pg, L, lab, code):
     readings = []
     for _ in range(60):
         L.press("Enter"); m = L.last(); readings.append(m)
-        if "pink flash" in m.lower() or "end point" in m: break
-    if "end point" in readings[-1]:   # went straight past: undo and approach by drops
+        if "pink flash" in m.lower() or "your end point" in m: break
+    if "your end point" in readings[-1]:   # went straight past: undo and approach by drops
         L.tab_to(r"Undo last"); L.press("Enter"); L.tab_to(r"Add 1 drop", back=True)
     else:
         L.tab_to(r"Add 1 drop", back=True)
     for _ in range(40):
         L.press("Enter"); m = L.last(); readings.append(m)
-        if "end point" in m: break
-    end_msg = readings[-1]; ok(f"[{lab}] heard the end point", "end point" in end_msg, end_msg)
+        if "your end point" in m: break
+    end_msg = readings[-1]; ok(f"[{lab}] heard the end point", "your end point" in end_msg, end_msg)
     v_end = float(re.match(r"([\d.]+) mL", end_msg).group(1))
     # calculation coach, from what was heard only
     ok(f"[{lab}] reach step 1", L.tab_to(r"Step 1"), L.focused())
@@ -142,7 +142,7 @@ with sync_playwright() as p:
     for _ in range(40):
         pg.click("#add-drop" if flashes else "#add-one"); pg.wait_for_timeout(100); t = pg.inner_text("#live")
         if "flash" in t.lower(): flashes.append(t)
-        if "end point" in t: break
+        if "your end point" in t: break
     ok("repeat runs are recorded", "run 1" in pg.inner_text("#runs"), pg.inner_text("#runs")[:120])
     pg.click("#undo"); pg.click("#undo"); pg.click("#add-drop"); pg.click("#add-drop"); pg.wait_for_timeout(100)
     ok("undo and redo of the same end point is not a second run", "run 2" not in pg.inner_text("#runs") and "concordant" not in pg.inner_text("#runs"), pg.inner_text("#runs")[:160])

@@ -96,7 +96,8 @@ export function parseNumber(text) {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (ch) => "0123456789-+"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺".indexOf(ch)]).replace(/−/g, "-");
   if (!s) return null;
   let scale = 1;
-  if (/mmol$/.test(s)) { scale = 1e-3; s = s.slice(0, -4); }
+  const mm = s.match(/mmol(\/l|\/dm3)?$/);
+  if (mm) { scale = 1e-3; s = s.slice(0, -mm[0].length); }
   s = s.replace(/(mol\/l|mol\/dm3|mol|ml|l|m)$/, "");
   s = s.replace(/[×x*]10\^?\(?([+\-−]?\d+)\)?$/, (m, e) => "e" + e.replace("−", "-"));
   if (/^[+-]?0,\d+$/.test(s)) s = s.replace(",", ".");   // "0,125": a leading zero means a decimal comma

@@ -85,6 +85,7 @@ function add(ml) {
   if (p.col.id === "flash") msg = firstFlash
     ? `${fmt(p.v)} mL. pH ${phText(p.ph)}. A pink flash appeared where the base landed, then faded when you swirled. That means the end point is near.`
     : `${fmt(p.v)} mL. pH ${phText(p.ph)}. Pink flash, fades.`;
+  if (p.col.id === "flash" && p.ph - prev.ph >= 1.5) msg += ` Big jump: pH rose ${fmt(p.ph - prev.ph, 1)} in ${fmt(p.v - prev.v)} mL.`;
   if (!wasPink && p.ph >= 8.2) msg = msg.replace(/ (Faint pink|Pink|Deep pink-purple)[^.]*\./, "") + " The pink colour stays. This is your end point. Note this volume.";
   else if (wasPink) msg += " Past the end point.";
   announce(msg);
@@ -214,7 +215,7 @@ function renderCurve(pts) {
   const tb = $("#table tbody"); tb.textContent = "";
   pts.forEach((p, k) => {
     const tr = document.createElement("tr");
-    [k, fmt(p.v), phText(p.ph), p.col.short].forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+    [k + 1, fmt(p.v), phText(p.ph), p.col.short].forEach((c) => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
     tb.appendChild(tr);
   });
   // explorer slider
@@ -288,7 +289,9 @@ function check(id) {
     if (close(n, c, 0.003)) {
       S.ok.conc = true;
       const err = (c - truth) / truth * 100;
-      const why = err > 1 ? " Most of that error is the size of your last addition: you passed the end point by up to that much. Go slower near the end."
+      const ip = pts.findIndex((r) => r.ph >= 8.2), last = ip > 0 ? pts[ip].v - pts[ip - 1].v : 0.05;
+      const why = err > 0.05 && last > 0.051 ? ` Most of that error is the size of your last addition (${fmt(last)} mL): you could have passed the end point by up to that much. Use single drops near the end.`
+        : err > 1 ? " Most of that error is the size of your last addition: you passed the end point by up to that much. Go slower near the end."
         : err < -1 ? " An answer that is too low means the end point you used came before the real one."
         : err > 0.05 ? " That small error comes from drop size: the pink can only appear on the first drop past the equivalence point, so you can overshoot by up to one drop (0.05 mL). Phenolphthalein's own colour-change error is much smaller than one drop here." : "";
       setFb(id, "ok", `Correct for your end point: ${fmt(c, 4)} mol/L. The made-up true value for sample ${S.code} was ${fmt(truth, 4)} mol/L, so your lab result is ${Math.abs(err) < 0.05 ? "spot on" : `${fmt(Math.abs(err), 1)}% ${err > 0 ? "too high" : "too low"}`}.${why}`);
@@ -303,7 +306,7 @@ function check(id) {
     const half = endUsed / 2;
     const near = pts.reduce((b, q) => (Math.abs(q.v - half) < Math.abs(b.v - half) ? q : b), pts[0]);
     if (Math.abs(near.v - half) > 1.0) { setFb(id, "no", `You have no reading near ${fmt(half)} mL (half of ${fmt(endUsed)} mL). Choose "Start again with the same code" below, add base to about ${fmt(half)} mL, then check again. Your end point is kept.`); return; }
-    if (Math.abs(n - near.ph) > 0.015 && Math.abs(n - 4.76) < 0.006) { setFb(id, "no", `4.76 is the textbook value. What does your own reading at ${fmt(near.v)} mL show? Use the slider or the table.`); save(); return; }
+    if (Math.abs(n - near.ph) > 0.05 && Math.abs(n - 4.76) < 0.006) { setFb(id, "no", `4.76 is the textbook value. What does your own reading at ${fmt(near.v)} mL show? Use the slider or the table.`); save(); return; }
     const loose = Math.abs(n - near.ph) > 0.015 ? ` (To two decimal places your reading is ${phText(near.ph)}.)` : "";
     if (Math.abs(n - near.ph) <= 0.05) {
       S.ok.pka = true;

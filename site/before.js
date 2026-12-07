@@ -1,4 +1,4 @@
-// Comparison mock: everything happens inside one canvas and needs a mouse (or a finger) and sight.
+// Comparison mock: a keyboard-reachable Add button and on-page numbers, but no announcements, and the colour and curve only in the canvas.
 import { pH, sampleConcentration } from "./chem.mjs";
 const c = document.getElementById("c"), g = c.getContext("2d");
 const acid = sampleConcentration("A1");

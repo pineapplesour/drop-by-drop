@@ -74,7 +74,7 @@ function add(ml) {
   if (showPending()) { announce("You changed the lab or the sample code. Press Start the lab to begin it."); return; }
   if (!S.points.length) S.points.push(reading(0));
   const v0 = vNow();
-  if (v0 >= MAX_ML - 1e-9) { announce("The burette is empty at 50 mL. Choose Start again."); return; }
+  if (v0 >= MAX_ML - 1e-9) { announce("The burette is empty at 50 mL. Use Start again with the same code, or Undo last."); return; }
   const prev = S.points[S.points.length - 1];
   const step = Math.min(MAX_ML, v0 + ml) - v0;
   const firstFlash = !S.points.some((q) => q.flash);
@@ -304,7 +304,8 @@ function check(id) {
     if (Math.abs(n - near.ph) > 0.015 && Math.abs(n - 4.76) < 0.006) { setFb(id, "no", `4.76 is the textbook value. What does your own reading at ${fmt(near.v)} mL show? Use the slider or the table.`); save(); return; }
     if (Math.abs(n - near.ph) <= 0.015) {
       S.ok.pka = true;
-      setFb(id, "ok", `Yes: your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}, so your pKa is about ${fmt(near.ph, 1)}. The textbook value is 4.76${Math.abs(near.v - half) > 0.05 ? `; your reading is ${fmt(Math.abs(near.v - half))} mL from exactly halfway, which explains a small difference` : ""}. Near halfway the curve is flat: adding base barely changes the pH. That is a buffer.`);
+      const lastStep = (() => { const i = pts.findIndex((r) => r.ph >= 8.2); return i > 0 ? pts[i].v - pts[i - 1].v : 0; })();
+      setFb(id, "ok", `Yes: your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}, so your pKa is about ${fmt(near.ph, 1)}. The textbook value is 4.76${Math.abs(near.v - half) > 0.05 ? `; your reading is ${fmt(Math.abs(near.v - half))} mL from exactly halfway, which explains a small difference` : ""}. Near halfway the curve is flat: adding base barely changes the pH. That is a buffer.${lastStep > 0.051 ? ` Your end point came from a ${fmt(lastStep)} mL addition, so halfway could be off by up to ${fmt(lastStep / 2)} mL; a run with single drops near the end gives a better pKa.` : ""}`);
     } else setFb(id, "no", `Not quite. Your reading closest to ${fmt(half)} mL is at ${fmt(near.v)} mL. What pH does it show? Use the slider or the table.`);
     save();
   }
@@ -323,7 +324,7 @@ function renderRuns() {
   const c = concordant(runs);
   el.textContent = `Your runs for sample ${S.code}: ` + runs.map((r, i) => `run ${i + 1}, ${fmt(r.end)} mL (last addition ${fmt(r.step)} mL)`).join("; ") + ". " +
     (c ? `Runs at ${fmt(c[0].end)} and ${fmt(c[1].end)} mL agree within 0.10 mL: these are concordant, as a real lab asks. Their average is ${fmt((c[0].end + c[1].end) / 2)} mL.`
-       : runs.length === 1 ? "Real labs repeat the titration until two end points agree within 0.10 mL. Try a second run: go fast to about 1 mL before this end point, then single drops."
+       : runs.length === 1 ? "Real labs repeat the titration until two end points agree within 0.10 mL. Try a second run: go fast to about 1 mL before this end point, then single drops. (In this simulator the same additions always give the same end point; in a real lab drop size and reading vary, which is why repeats matter.)"
        : "No two runs agree within 0.10 mL yet. Try another run with single drops near the end.");
 }
 

@@ -20,7 +20,7 @@ c.addEventListener("pointerdown", (e) => { const r = c.getBoundingClientRect(), 
 window.addEventListener("pointermove", (e) => { if (drag === null) return; const r = c.getBoundingClientRect(); open = Math.max(0, Math.min(1, ((e.clientX - r.left) * 720 / r.width - drag) / 60)); });
 window.addEventListener("pointerup", () => { drag = null; open = 0; });
 function addMl(ml) { v = Math.min(50, v + ml); pts.push([v, pH("hcl", acid, v)]); draw(); }
-document.getElementById("mock-add").addEventListener("click", () => addMl(0.5));
+document.getElementById("mock-add").addEventListener("click", () => addMl(0.05));
 document.getElementById("mock-reset").addEventListener("click", () => { v = 0; pts.length = 1; draw(); });
 // the pH is drawn as text inside the canvas only
 setInterval(() => { if (open > 0 && v < 50) { v = Math.min(50, v + open * 0.12); pts.push([v, pH("hcl", acid, v)]); } draw(); }, 50);

@@ -1,6 +1,6 @@
 // Offline cache: the lab works with no network after the first visit. It never sends data anywhere.
-const C = "dropbydrop-v3";
-const FILES = ["./", "index.html", "app.css", "app.js", "chem.mjs", "icon.svg", "manifest.webmanifest", "before.html", "before.js"];
+const C = "dropbydrop-v4";
+const FILES = ["./", "index.html", "app.css", "app.js", "chem.mjs", "icon.svg", "manifest.webmanifest", "before.html", "before.js", "teacher.html", "teacher.js"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

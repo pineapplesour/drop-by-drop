@@ -11,6 +11,23 @@
     "polite: "
    ],
    "live_changes_after_40_presses": [],
+   "page_text_lines_changed": [
+    "16.50",
+    "1.69",
+    "17.00",
+    "1.72",
+    "17.50",
+    "1.75",
+    "18.00",
+    "1.79",
+    "18.50",
+    "1.83",
+    "19.00",
+    "1.87",
+    "19.50",
+    "1.91",
+    "20.00"
+   ],
    "canvas_alt": [
     [
      500,
@@ -36,6 +53,13 @@
     "polite: "
    ],
    "live_changes_after_40_presses": [],
+   "page_text_lines_changed": [
+    "1.95",
+    "20.00 mL",
+    "80%",
+    "We use essential storage and may use Google analytics or adv",
+    "Dismiss"
+   ],
    "canvas_alt": [
     [
      820,
@@ -54,14 +78,30 @@
   {
    "url": "https://mechsimulator.com/tools/titration/",
    "control": [
-    30,
+    31,
     "💧 Drop"
    ],
    "live_before": [],
    "live_changes_after_40_presses": [
     [
-     "polite: Acid-base titration kits"
+     "polite: Acid-base chemistry course"
     ]
+   ],
+   "page_text_lines_changed": [
+    "2.15 mL",
+    "2.00 mL",
+    "3.71",
+    "25.00 mL",
+    "8.73",
+    "25.01 mL",
+    "+0.05 %",
+    "0.0020",
+    "2.000",
+    "=0.100×0.0020=2.000e−4 mol",
+    "Weak acid — in the buffer region the Henderson–Hasselbalch e",
+    "3.71",
+    ")=0⇒pH=3.71",
+    "A titration finds an unknown concentration by reacting it wi"
    ],
    "canvas_alt": [
     [
@@ -80,6 +120,12 @@
    ],
    "live_before": [],
    "live_changes_after_40_presses": [],
+   "page_text_lines_changed": [
+    "PAUSED",
+    "1.03",
+    "0.80",
+    "▶ Resume"
+   ],
    "canvas_alt": [
     [
      814,

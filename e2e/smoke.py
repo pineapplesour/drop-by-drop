@@ -143,6 +143,12 @@ with sync_playwright() as p:
         pg.click("#add-drop" if flashes else "#add-one"); pg.wait_for_timeout(100); t = pg.inner_text("#live")
         if "flash" in t.lower(): flashes.append(t)
         if "end point" in t: break
+    ok("repeat runs are recorded", "run 1" in pg.inner_text("#runs"), pg.inner_text("#runs")[:120])
+    pg.click("#start"); pg.focus("#add-one")
+    for _ in range(52): pg.keyboard.press("Enter")
+    pg.wait_for_timeout(150)
+    ok("at 50 mL the focus stays on the button and the empty burette is announced",
+       pg.evaluate("document.activeElement.id") == "add-one" and "empty" in pg.inner_text("#live"), pg.inner_text("#live"))
     ok("first flash is explained, later flashes are short", len(flashes) >= 2 and len(flashes[1]) < 45 and "appeared" in flashes[0], " / ".join(flashes[:3]))
 
     # ---------- 2. before page (mock of the measured pattern) ----------
@@ -175,6 +181,8 @@ with sync_playwright() as p:
         v = scan("index after 30 mL, settings and table open", None, lab_state); ok("axe: index after lab, settings and table open", not v, json.dumps(v))
         v = scan("index high contrast", None, lambda: pg.check("#opt-contrast")); ok("axe: high contrast", not v, json.dumps(v))
         pg.uncheck("#opt-contrast")
+        v = scan("teacher page", BASE + "teacher.html"); ok("axe: teacher answer key", not v, json.dumps(v))
+        ok("teacher key lists the codes", pg.evaluate("document.querySelectorAll('#key tbody tr').length") == 4)
         v = scan("before mock", BASE + "before.html"); R["axe_before"] = v
         ok("axe: before mock scanned", True, f"{len(v)} rule(s) flagged: " + ", ".join(x['id'] for x in v))
         ctx2.close(); pg = ctx.new_page()
@@ -200,7 +208,12 @@ with sync_playwright() as p:
     q.goto(BASE); q.wait_for_timeout(1500); total = [sum(sizes.values())]; R["first_visit_bytes"] = total[0]; R["first_visit_files"] = sizes
     q.reload(); q.wait_for_timeout(800); c.set_offline(True); q.reload(); q.wait_for_timeout(800)
     q.click("#start"); q.click("#add-one"); ok("works offline after first visit", q.inner_text("#r-vol") == "1.00", q.inner_text("#r-vol"))
-    ok("whole app under 60 KB", total[0] < 60000, f"{total[0]} bytes"); c.close()
+    import gzip, glob
+    site = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
+    files = [f for f in glob.glob(site + "/*") if not f.endswith("_headers")]
+    raw = sum(os.path.getsize(f) for f in files); gz = sum(len(gzip.compress(open(f, "rb").read(), 9)) for f in files)
+    R["site_bytes"] = {"all_files_uncompressed": raw, "all_files_gzip": gz, "main_page_first_visit": total[0]}
+    ok("whole app (all pages, offline cache) under 64 KB, under 25 KB compressed", raw < 64000 and gz < 25000, f"{raw} bytes raw, {gz} gzip; main page first visit {total[0]}"); c.close()
     b.close()
 
 json.dump(R, open(os.path.join(OUT, "results.json"), "w"), indent=1)

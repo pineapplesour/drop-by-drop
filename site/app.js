@@ -89,7 +89,10 @@ function add(ml) {
   else if (wasPink) msg += " Past the end point.";
   announce(msg);
   tone(p.ph);
-  if (!wasPink && p.ph >= 8.2) chime();
+  if (!wasPink && p.ph >= 8.2) {
+    chime();
+    const k = S.lab + ":" + S.code; S.runs = S.runs || {}; (S.runs[k] = S.runs[k] || []).push({ end: p.v, step: Math.round(step * 100) / 100 });
+  }
   const d = $("#drop"); d.classList.remove("fall"); void d.getBBox?.(); d.classList.add("fall");
   readingsChanged(); save(); render(true);
 }
@@ -120,7 +123,8 @@ function repeat() {
 
 function start(focusLab, keepEnd = false) {
   const lab = document.querySelector('input[name="lab"]:checked').value;
-  const c = normaliseCode($("#code").value) || "A1";
+  const typed = $("#code").value.trim(), c = normaliseCode(typed) || "A1";
+  $("#code-help").textContent = typed.toUpperCase() === c ? "Letters and numbers only." : `Letters and numbers only, up to 8. We used ${c}.`;
   const keep = keepEnd && lab === S.lab && c === S.code && S.ok && S.ok.end;
   S.lab = lab; $("#code").value = c; S.code = c; S.points = [reading(0)]; S.keptRun = !!keep;
   if (keep) { S.ok = { end: true }; for (const id of ["mol", "conc", "pka"]) setFb(id, "", ""); setFb("end", "ok", `Kept your end point from the last run: ${fmt(S.endOk)} mL.`); }
@@ -129,7 +133,7 @@ function start(focusLab, keepEnd = false) {
   const p = S.points[0];
   save(); render(false);
   if (focusLab) $("#lab").focus();
-  announce(`${LABS[S.lab].name}, sample ${S.code}. ${LABS[S.lab].goal} Starting pH ${phText(p.ph)}. Colourless. The Add 1 drop button is next.`);
+  announce(`${LABS[S.lab].name}, sample ${S.code.split("").join(" ")}. ${LABS[S.lab].goal} Starting pH ${phText(p.ph)}. Colourless. The Add 1 drop button is next.`);
   tone(p.ph);
 }
 
@@ -148,7 +152,7 @@ function render(fromLab) {
   const bf = $("#burette-fill"), used = Math.min(1, p.v / MAX_ML) * 114;
   bf.setAttribute("y", 6 + used); bf.setAttribute("height", 114 - used);
   $("#q-pka").hidden = S.lab !== "vinegar";
-  $("#add-drop").disabled = $("#add-half").disabled = $("#add-one").disabled = p.v >= MAX_ML - 1e-9;
+  renderRuns();
 
   // log (newest first, last 40)
   const log = $("#log"); log.textContent = "";
@@ -259,7 +263,7 @@ function check(id) {
         ? "Not quite. Look for the first reading where the pink colour stays after swirling, not a pink flash that fades. Use What happened, the table or the slider."
         : t === 2
           ? `Not quite. Hint: it is the reading just after ${fmt(before.v)} mL. In What happened it is marked "first pink that stays".`
-          : `The first reading that stayed pink was ${fmt(pink)} mL. Type that to go on.`);
+          : `Last hint: it is either ${fmt(before.v)} mL or ${fmt(pink)} mL. At which of the two did the pink colour stay after swirling?`);
     }
     save(); return;
   }
@@ -297,6 +301,23 @@ function check(id) {
   }
 }
 
+// ---------- repeat runs: real labs repeat until two end points agree within 0.10 mL ----------
+function runsFor() { return ((S.runs || {})[S.lab + ":" + S.code] || []); }
+function concordant(runs) {
+  for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++)
+    if (Math.abs(runs[i].end - runs[j].end) <= 0.10 + 1e-9) return [runs[i], runs[j]];
+  return null;
+}
+function renderRuns() {
+  const runs = runsFor(), el = $("#runs");
+  if (!runs.length) { el.textContent = "No finished runs yet for this sample. A run is finished when the pink colour stays."; return; }
+  const c = concordant(runs);
+  el.textContent = `Your runs for sample ${S.code}: ` + runs.map((r, i) => `run ${i + 1}, ${fmt(r.end)} mL (last addition ${fmt(r.step)} mL)`).join("; ") + ". " +
+    (c ? `Runs at ${fmt(c[0].end)} and ${fmt(c[1].end)} mL agree within 0.10 mL: these are concordant, as a real lab asks. Their average is ${fmt((c[0].end + c[1].end) / 2)} mL.`
+       : runs.length === 1 ? "Real labs repeat the titration until two end points agree within 0.10 mL. Try a second run: go fast to about 1 mL before this end point, then single drops."
+       : "No two runs agree within 0.10 mL yet. Try another run with single drops near the end.");
+}
+
 // ---------- record ----------
 function download() {
   const pts = S.points; const L = LABS[S.lab];
@@ -304,7 +325,7 @@ function download() {
     `Readings (base added in mL, pH, flask):`];
   pts.forEach((p, k) => lines.push(`${k}. ${fmt(p.v)} mL, pH ${phText(p.ph)}, ${p.col.short}`));
   const pink = firstPinkVolume(pts);
-  lines.push(``, `First pink that stays: ${pink === null ? "not reached" : fmt(pink) + " mL"}`, ``, `My answers:`);
+  lines.push(``, `First pink that stays: ${pink === null ? "not reached" : fmt(pink) + " mL"}`, $("#runs").textContent, ``, `My answers:`);
   [["end", "End point (mL)"], ["mol", "Moles of NaOH (mol)"], ["conc", "Acid concentration (mol/L)"], ["pka", "pKa"]].forEach(([k, t]) => {
     if (k === "pka" && S.lab !== "vinegar") return;
     lines.push(`${t}: ${S.answers[k] || "-"}${$("#f-" + k).textContent ? "  (" + $("#f-" + k).textContent + ")" : ""}`);
@@ -366,7 +387,7 @@ $("#opt-contrast").addEventListener("change", (e) => { opts.contrast = e.target.
 $("#opt-size").addEventListener("change", (e) => { opts.size = e.target.value; applyOpts(); save(); renderCurve(S.points.length ? S.points : [reading(0)]); });
 $("#clear-data").addEventListener("click", () => {
   try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
-  opts = { tone: true, speak: false, contrast: false, size: "100" }; S = { lab: "hcl", code: "A1", points: [reading(0)], answers: {} };
+  opts = { tone: true, speak: false, contrast: false, size: "100" }; S = { lab: "hcl", code: "A1", points: [], answers: {}, ok: {}, tries: {}, runs: {} }; S.points = [reading(0)];
   applyOpts(); $("#code").value = "A1"; document.querySelector('input[name="lab"][value="hcl"]').checked = true;
   for (const id of ["end", "mol", "conc", "pka"]) { $("#a-" + id).value = ""; setFb(id, "", ""); }
   render(false); announce("Your lab and settings were removed from this device.");

@@ -5,7 +5,7 @@
  },
  {
   "id": "before",
-  "say": "Many free online titration labs have an Add button you can reach with the keyboard. But in the four we checked, pressing it forty times told the screen reader nothing: no pH, no colour. Here is a mock of that pattern. Press, and silence. So the blind student watches a partner do the lab."
+  "say": "Many free online titration labs have an Add button you can reach with the keyboard. But in the four we checked, pressing it announced nothing, and the colour change never appeared as text. Here is a mock of that pattern. Press, and silence. So the blind student watches a partner do the lab."
  },
  {
   "id": "start",
@@ -37,7 +37,7 @@
  },
  {
   "id": "display",
-  "say": "For low vision: bigger text and high contrast. For old phones and slow data: about 46 kilobytes, and it works offline."
+  "say": "For low vision: bigger text and high contrast. For old phones and slow data: about 23 kilobytes compressed, and it works offline."
  },
  {
   "id": "tested",

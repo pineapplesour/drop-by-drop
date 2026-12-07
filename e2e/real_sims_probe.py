@@ -20,6 +20,8 @@ with sync_playwright() as p:
                 if re.search(rx, name, re.I): found = (i + 1, name); break
             r["control"] = found
             r["live_before"] = pg.evaluate(LIVE)
+            TXT = "() => document.body.innerText.split('\\n').map(x => x.trim()).filter(Boolean)"
+            t0 = pg.evaluate(TXT)
             heard = []
             if found:
                 for k in range(40):
@@ -27,6 +29,8 @@ with sync_playwright() as p:
                     t = pg.evaluate(LIVE)
                     if t != (heard[-1] if heard else r["live_before"]): heard.append(t)
             r["live_changes_after_40_presses"] = heard[:12]
+            t1 = pg.evaluate(TXT); s0 = set(t0)
+            r["page_text_lines_changed"] = [x[:60] for x in t1 if x not in s0][:15]
             r["canvas_alt"] = pg.evaluate("() => [...document.querySelectorAll('canvas')].map(c => [c.width, c.height, c.getAttribute('aria-label') || c.getAttribute('role') || '', (c.innerText||'').slice(0,80)])")
         except Exception as e:
             r["error"] = str(e)[:200]

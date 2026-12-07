@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop by Drop - answer key for teachers</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="wrap" id="main">
+  <section class="hero">
+    <p class="note"><a href="./">Back to the lab</a></p>
+    <h1>Answer key for sample codes</h1>
+    <p class="lead">Give each student a different code. They type it in "Sample code"; the same code always gives the same made-up unknown. This page shows the answers. It runs on this device only.</p>
+  </section>
+  <section class="card" aria-labelledby="h-codes">
+    <h2 id="h-codes">Codes</h2>
+    <label for="codes">Codes, separated by spaces or commas</label>
+    <textarea id="codes" rows="3" class="codes">A1 K7 B12 C3</textarea>
+    <div class="inline wrap-row">
+      <button type="button" class="btn primary" id="make">Show answers</button>
+      <button type="button" class="btn" id="random">Make 30 new codes</button>
+      <button type="button" class="btn ghost" id="print">Print</button>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="h-key">
+    <h2 id="h-key">Answers</h2>
+    <p class="help">Both labs: 25.00 mL of acid, 0.100 mol/L sodium hydroxide, phenolphthalein. A student who adds single drops near the end should find the end point within 0.05 mL of the value below, and a concentration within about 0.2%.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Answer key">
+    <table id="key"><caption class="sr-only">Answer key, one row per code</caption>
+      <thead><tr><th scope="col">Code</th><th scope="col">Acid (mol/L)</th><th scope="col">End point (mL)</th><th scope="col">Lab 2 pH at half</th></tr></thead>
+      <tbody></tbody></table></div>
+  </section>
+</main>
+<script type="module" src="teacher.js"></script>
+</body>
+</html>

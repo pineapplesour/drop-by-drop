@@ -1,0 +1,9 @@
+{
+  "name": "drop-by-drop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An accessible titration lab: do it by keyboard, by ear or by sight. Screen reader friendly, offline, under 60 KB.",
+  "scripts": { "test": "node --test test/*.test.mjs", "serve": "python3 tools/serve.py 8080" },
+  "license": "MIT"
+}

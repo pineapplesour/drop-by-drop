@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop by Drop - an accessible titration lab</title>
+<meta name="description" content="A chemistry titration lab you can do by keyboard, by ear or by sight. Works with screen readers, on old phones and offline.">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the lab</a>
+<header class="top">
+  <div class="wrap top-in">
+    <p class="brand"><span class="brand-dot" aria-hidden="true"></span>Drop by Drop</p>
+    <details class="settings" id="settings">
+      <summary>Sound and display</summary>
+      <div class="settings-body">
+        <label class="row"><input type="checkbox" id="opt-tone" checked> <span>Play a tone for each reading<br><small>Higher pitch means higher pH</small></span></label>
+        <label class="row"><input type="checkbox" id="opt-speak"> <span>Read results aloud<br><small>For learners without a screen reader</small></span></label>
+        <label class="row"><input type="checkbox" id="opt-contrast"> <span>High contrast</span></label>
+        <label class="col"><span>Text size</span>
+          <select id="opt-size">
+            <option value="100">Normal</option><option value="125">Large</option><option value="150">Larger</option><option value="200">Largest</option>
+          </select></label>
+        <button type="button" class="btn ghost small" id="clear-data">Forget my lab on this device</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+  <section class="hero" aria-labelledby="h-title">
+    <h1 id="h-title">A titration lab you can do by keyboard, by ear or by sight</h1>
+    <p class="lead">Add base to an acid one drop at a time, notice when the colour changes, and work out how strong the acid was. Every reading is given as text, as a tone and as a picture, so you can do the whole lab with a screen reader, a keyboard or a touch screen.</p>
+    <p class="note">Works offline after the first visit. The whole app is under 60 KB. Nothing you type leaves your device.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-setup">
+    <h2 id="h-setup"><span class="step" aria-hidden="true">1</span>Choose your lab</h2>
+    <fieldset class="labs">
+      <legend class="sr-only">Lab</legend>
+      <label class="pick"><input type="radio" name="lab" value="hcl" checked> <span><b>Lab 1: Unknown hydrochloric acid</b><br><small>A strong acid. Find its concentration.</small></span></label>
+      <label class="pick"><input type="radio" name="lab" value="vinegar"> <span><b>Lab 2: Diluted vinegar</b><br><small>A weak acid (acetic acid). Find its concentration and its pKa.</small></span></label>
+    </fieldset>
+    <div class="code-row">
+      <label for="code">Sample code <small>(your teacher may give you one; each code is a different made-up unknown)</small></label>
+      <div class="inline">
+        <input id="code" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="8" value="A1" aria-describedby="code-help">
+        <button type="button" class="btn ghost" id="new-code">Random code</button>
+      </div>
+      <p id="code-help" class="help">Letters and numbers only.</p>
+    </div>
+    <div class="setup-text" id="setup-text">
+      <p><b>In the flask:</b> 25.00 mL of acid of unknown concentration, with 2 drops of phenolphthalein indicator. Phenolphthalein is colourless in acid and turns pink once all the acid has been used up.</p>
+      <p><b>In the burette:</b> sodium hydroxide (a base), 0.100 mol/L. One drop is 0.05 mL.</p>
+    </div>
+    <button type="button" class="btn primary" id="start">Start the lab</button>
+  </section>
+
+  <section class="card" id="lab" aria-labelledby="h-lab" tabindex="-1">
+    <h2 id="h-lab"><span class="step" aria-hidden="true">2</span>Titrate</h2>
+    <p class="goal" id="goal">Find the concentration of the hydrochloric acid in the flask.</p>
+    <div class="bench">
+      <svg class="flask-art" id="art" viewBox="0 0 120 220" aria-hidden="true" focusable="false">
+        <rect x="52" y="4" width="16" height="118" rx="3" class="glass"/>
+        <rect id="burette-fill" x="54" y="6" width="12" height="114" class="base-liquid"/>
+        <g class="ticks"><line x1="68" y1="20" x2="74" y2="20"/><line x1="68" y1="43" x2="74" y2="43"/><line x1="68" y1="66" x2="74" y2="66"/><line x1="68" y1="89" x2="74" y2="89"/><line x1="68" y1="112" x2="74" y2="112"/></g>
+        <rect x="46" y="122" width="28" height="6" rx="2" class="tap"/>
+        <rect x="57" y="128" width="6" height="10" class="glass"/>
+        <circle id="drop" cx="60" cy="144" r="3" class="drop"/>
+        <path d="M48 150 L48 168 L18 212 Q16 216 22 216 L98 216 Q104 216 102 212 L72 168 L72 150 Z" class="glass"/>
+        <path id="flask-liquid" d="M26 200 L94 200 L101 211 Q102 214 98 214 L22 214 Q18 214 19 211 Z" class="liquid clear"/>
+      </svg>
+      <dl class="readout" aria-label="Current reading">
+        <div><dt>Base added</dt><dd><span id="r-vol">0.00</span> mL</dd></div>
+        <div><dt>pH</dt><dd id="r-ph">-</dd></div>
+        <div class="wide"><dt>Flask</dt><dd id="r-col">Colourless.</dd></div>
+      </dl>
+    </div>
+    <div class="controls" role="group" aria-label="Burette controls">
+      <button type="button" class="btn primary big" id="add-drop" aria-keyshortcuts="D">Add 1 drop <small>0.05 mL</small></button>
+      <button type="button" class="btn big" id="add-half" aria-keyshortcuts="H">Add 0.5 mL</button>
+      <button type="button" class="btn big" id="add-one" aria-keyshortcuts="M">Add 1 mL</button>
+      <button type="button" class="btn ghost" id="undo" aria-keyshortcuts="U">Undo last</button>
+      <button type="button" class="btn ghost" id="repeat" aria-keyshortcuts="R">Repeat reading</button>
+    </div>
+    <p class="help" id="lab-help">Tip: keep the focus on "Add 1 drop" and press Enter or Space for each drop. Shortcut keys (when the focus is in the lab): D drop, H half millilitre, M one millilitre, U undo, R repeat. A tone plays with every reading; higher pitch means higher pH. Start with bigger additions, then slow to single drops when you hear a pink flash.</p>
+    <h3 class="log-h" id="log-h">What happened</h3>
+    <ol class="log" id="log" aria-labelledby="log-h" tabindex="0"></ol>
+  </section>
+
+  <section class="card" id="curve" aria-labelledby="h-curve">
+    <h2 id="h-curve"><span class="step" aria-hidden="true">3</span>Your titration curve</h2>
+    <p id="curve-summary" class="summary">No readings yet. Add some base first.</p>
+    <svg id="chart" class="chart" viewBox="0 0 640 320" role="img" aria-labelledby="curve-summary" focusable="false"></svg>
+    <div class="explore">
+      <label for="explore">Explore your readings one by one <small>(arrow keys move between readings)</small></label>
+      <input type="range" id="explore" min="0" max="0" step="1" value="0" disabled>
+      <p class="explore-out" id="explore-out" aria-hidden="true">-</p>
+    </div>
+    <div class="inline wrap-row">
+      <button type="button" class="btn" id="play">Play the curve as sound</button>
+      <button type="button" class="btn ghost" id="jump-btn">Go to the biggest jump</button>
+    </div>
+    <details class="table-wrap">
+      <summary>Show all readings as a table</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Readings table"><table id="table"><caption class="sr-only">All readings, in the order you took them</caption>
+        <thead><tr><th scope="col">Reading</th><th scope="col">Base (mL)</th><th scope="col">pH</th><th scope="col">Flask</th></tr></thead>
+        <tbody></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card" id="calc" aria-labelledby="h-calc">
+    <h2 id="h-calc"><span class="step" aria-hidden="true">4</span>Work out the concentration</h2>
+    <p>Answer one step at a time. Each step checks your number and explains what to do if it is off. You can type numbers like <code>0.0025</code>, <code>2.5e-3</code> or <code>2.5 x 10^-3</code>.</p>
+    <form id="coach" novalidate>
+      <div class="q" data-q="end">
+        <label for="a-end"><b>Step 1.</b> At what volume of base did the flask first <em>stay</em> pink? (mL)</label>
+        <p class="help" id="h-end">This is your end point. Look back at "What happened", the table, or explore the readings.</p>
+        <div class="inline"><input id="a-end" inputmode="decimal" autocomplete="off" aria-describedby="h-end f-end"><button type="button" class="btn" data-check="end">Check</button></div>
+        <p class="fb" id="f-end" role="status"></p>
+      </div>
+      <div class="q" data-q="mol">
+        <label for="a-mol"><b>Step 2.</b> How many moles of sodium hydroxide did you add up to the end point? (mol)</label>
+        <p class="help" id="h-mol">moles = concentration x volume. The base is 0.100 mol/L. Change mL to L first: divide by 1000.</p>
+        <div class="inline"><input id="a-mol" inputmode="decimal" autocomplete="off" aria-describedby="h-mol f-mol"><button type="button" class="btn" data-check="mol">Check</button></div>
+        <p class="fb" id="f-mol" role="status"></p>
+      </div>
+      <div class="q" data-q="conc">
+        <label for="a-conc"><b>Step 3.</b> What is the concentration of the acid? (mol/L)</label>
+        <p class="help" id="h-conc">One acid particle reacts with one hydroxide, so the acid had the same number of moles. concentration = moles / volume, and the acid volume is 25.00 mL = 0.02500 L.</p>
+        <div class="inline"><input id="a-conc" inputmode="decimal" autocomplete="off" aria-describedby="h-conc f-conc"><button type="button" class="btn" data-check="conc">Check</button></div>
+        <p class="fb" id="f-conc" role="status"></p>
+      </div>
+      <div class="q" data-q="pka" id="q-pka" hidden>
+        <label for="a-pka"><b>Step 4 (Lab 2).</b> What was the pH when you had added half of your end-point volume? This number is the pKa of acetic acid.</label>
+        <p class="help" id="h-pka">At halfway, half the acid has turned into acetate, so pH = pKa. Use "Explore your readings" to find the reading closest to half your end-point volume. No reading there? Start again with the same code and stop at that volume.</p>
+        <div class="inline"><input id="a-pka" inputmode="decimal" autocomplete="off" aria-describedby="h-pka f-pka"><button type="button" class="btn" data-check="pka">Check</button></div>
+        <p class="fb" id="f-pka" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="h-done">
+    <h2 id="h-done"><span class="step" aria-hidden="true">5</span>Keep your record</h2>
+    <p>Save a plain text record of your readings and answers. It reads well with a screen reader or a braille display and is easy to hand in.</p>
+    <div class="inline wrap-row">
+      <button type="button" class="btn primary" id="download">Download my lab record (.txt)</button>
+      <button type="button" class="btn ghost" id="again">Start again with the same code</button>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="h-about">
+    <h2 id="h-about">About this lab</h2>
+    <p>Many virtual titration labs ask you to drag a tap with a mouse and watch for a colour change and a steep curve. That leaves out learners who are blind or have low vision, who cannot use a mouse, or who are colour blind. Drop by Drop gives the same lab as buttons, words, tones and a table. <a href="before.html">See the kind of lab it replaces</a>.</p>
+    <p>The pH values are calculated from the chemistry (a charge balance), not recorded. The unknowns are made up. Not yet tested by blind students: please tell us what does not work.</p>
+    <p>Made by Hyeongbin Park (Yonsei University) for AccessED Hacks. <a href="https://github.com/pineapplesour/drop-by-drop">Source code</a>.</p>
+  </section>
+</div>
+</main>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

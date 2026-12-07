@@ -138,3 +138,6 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .top { position: static; } }
 html[style*="200%"] .top, html[style*="150%"] .top { position: static; }
 .log { padding-left: 3.2em; }
+.pending { background: #fff4e5; color: #6b3d00; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+html[data-contrast="high"] .pending { background: #000; color: #ffd400; border: 2px solid #ffd400; }
+.chart text { font-size: .8125rem; }

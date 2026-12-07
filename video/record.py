@@ -35,9 +35,9 @@ for s in scenes:
 OVERLAY = """
 (() => { if (document.getElementById('demo-cap')) return;
   const st = document.createElement('style');
-  st.textContent = `#demo-cap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:1100px;width:max-content;background:rgba(25,31,40,.9);color:#fff;font:600 22px/1.4 -apple-system,Segoe UI,sans-serif;padding:12px 22px;border-radius:14px;z-index:2147483646;text-align:center;pointer-events:none}
+  st.textContent = `#demo-cap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:880px;width:max-content;background:rgba(25,31,40,.9);color:#fff;font:600 18px/1.4 -apple-system,Segoe UI,sans-serif;padding:12px 22px;border-radius:14px;z-index:2147483646;text-align:center;pointer-events:none}
   #demo-cap.sr{background:#3d1a5c} #demo-cap.sr::before{content:"Screen reader: ";color:#f5b8ff}
-  #demo-cap:empty{display:none} #demo-key{position:fixed;right:24px;top:84px;background:#191f28;color:#fff;font:700 22px/1 -apple-system,Segoe UI,sans-serif;padding:12px 18px;border-radius:12px;z-index:2147483647;opacity:0;transition:opacity .15s}
+  #demo-cap:empty{display:none} #demo-key{position:fixed;right:18px;top:70px;background:#191f28;color:#fff;font:700 18px/1 -apple-system,Segoe UI,sans-serif;padding:12px 18px;border-radius:12px;z-index:2147483647;opacity:0;transition:opacity .15s}
   #demo-key.on{opacity:.92}`;
   document.documentElement.appendChild(st);
   const c = document.createElement('div'); c.id = 'demo-cap'; document.documentElement.appendChild(c);
@@ -119,7 +119,7 @@ PATCH = """(() => { window.__tones = [];
       o.start = (t) => { t0 = t; st(t); }; o.stop = (t) => { window.__tones.push([o.frequency.value, t0 - a.currentTime, t - t0]); sp(t); }; return o; };
     return a; }; })()"""
 
-CARD = """<html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,Segoe UI,sans-serif;color:#191f28">
+CARD = """<html><body style="margin:0;height:133.3vh;zoom:.75;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,Segoe UI,sans-serif;color:#191f28">
 <div style="max-width:1080px;padding:40px">%s</div></body></html>"""
 TITLE = CARD % """<div style="font-size:26px;font-weight:700;color:#e0218a;margin-bottom:24px">Drop by Drop</div>
 <div style="font-size:58px;font-weight:800;line-height:1.15;letter-spacing:-.03em">A titration lab you can do<br><span style="color:#1b64da">by keyboard, by ear or by sight.</span></div>
@@ -138,7 +138,7 @@ def main():
     global t0
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME)
-        ctx = b.new_context(viewport={"width": W, "height": H}, service_workers="block", bypass_csp=True)
+        ctx = b.new_context(viewport={"width": 960, "height": 600}, device_scale_factor=W / 960, service_workers="block", bypass_csp=True)
         ctx.add_init_script(PATCH)
         pg = ctx.new_page(); PG[0] = pg
         cdp = ctx.new_cdp_session(pg); frames = []
@@ -168,8 +168,9 @@ def main():
         pg.focus("#add-one")
         narrate("rough", lambda tick: [ (key("Enter", "Enter", tick), wait(0.25, tick), tone_events()) for _ in range(3)])
         reader()
-        for i in range(27):
-            key("Enter", "Enter"); tone_events(); wait(0.16)
+        key("Enter", "Enter x 27")
+        for i in range(26):
+            pg.keyboard.press("Enter"); tone_events(); nap(0.13)
         reader()
         # 5 flash
         narrate("flash")
@@ -180,7 +181,7 @@ def main():
         for _ in range(10):
             key("Enter", "Enter"); wait(0.1)
             if "end point" in pg.inner_text("#live"): break
-            tone_events(); wait(0.35)
+            tone_events(); wait(0.2)
         wait(0.1); reader()
         # 7 curve
         pg.evaluate("window.scrollTo({top: document.querySelector('#curve').offsetTop - 70, behavior: 'smooth'})")
@@ -231,7 +232,7 @@ def main():
         else:
             f, d = payload; d = max(0.05, d); k = np.arange(int(d * SR)) / SR
             ph = 2 * np.pi * f * k; tri = 2 / np.pi * np.arcsin(np.sin(ph))
-            env = np.minimum(1, k / 0.015) * np.exp(-k * 6.9 / d) * 0.16
+            env = np.minimum(1, k / 0.015) * np.exp(-k * 6.9 / d) * 0.3
             s0 = int(max(0, t) * SR); seg = (tri * env).astype(np.float32); mix[s0:s0 + len(seg)] += seg[: max(0, len(mix) - s0)]
     mix = np.clip(mix / max(1.0, np.abs(mix).max() / 0.95), -1, 1)
     wav = os.path.join(OUT, "mix.wav")

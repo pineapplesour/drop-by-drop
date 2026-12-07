@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-07",
+ "results": [
+  {
+   "url": "https://www.scifunlab.com/simulations/science/chemistry/titration-lab",
+   "control": [
+    26,
+    "💧 ADD DROP"
+   ],
+   "live_before": [
+    "polite: "
+   ],
+   "live_changes_after_40_presses": [],
+   "canvas_alt": [
+    [
+     500,
+     500,
+     "",
+     ""
+    ],
+    [
+     380,
+     320,
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "url": "https://toolwaves.com/tools/virtual-titration-simulator",
+   "control": [
+    51,
+    "Add 0.5 mL"
+   ],
+   "live_before": [
+    "polite: "
+   ],
+   "live_changes_after_40_presses": [],
+   "canvas_alt": [
+    [
+     820,
+     460,
+     "Virtual titration lab visualization",
+     ""
+    ],
+    [
+     788,
+     280,
+     "Titration curve",
+     ""
+    ]
+   ]
+  },
+  {
+   "url": "https://mechsimulator.com/tools/titration/",
+   "control": [
+    30,
+    "💧 Drop"
+   ],
+   "live_before": [],
+   "live_changes_after_40_presses": [
+    [
+     "polite: Acid-base titration kits"
+    ]
+   ],
+   "canvas_alt": [
+    [
+     1018,
+     594,
+     "Titration apparatus with burette and conical flask beside a live pH against volume curve",
+     ""
+    ]
+   ]
+  },
+  {
+   "url": "https://sreeharis.in/titration",
+   "control": [
+    10,
+    "▶ Start Titration"
+   ],
+   "live_before": [],
+   "live_changes_after_40_presses": [],
+   "canvas_alt": [
+    [
+     814,
+     600,
+     "",
+     ""
+    ],
+    [
+     1158,
+     220,
+     "",
+     ""
+    ]
+   ]
+  }
+ ]
+}

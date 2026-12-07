@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pH, equivalenceVolume, sampleConcentration, normaliseCode, flaskColour, firstPinkVolume, biggestJump, parseNumber, close } from "../site/chem.mjs";
+import { pH, pinkFlash, equivalenceVolume, sampleConcentration, normaliseCode, flaskColour, firstPinkVolume, biggestJump, parseNumber, close } from "../site/chem.mjs";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: got ${a}, expected ${b} +/- ${tol}`);
 
@@ -75,6 +75,19 @@ test("number parsing accepts what learners type", () => {
   assert.equal(parseNumber(".5"), 0.5);
   assert.equal(parseNumber(""), null);
   assert.equal(parseNumber("abc"), null);
-  assert.equal(parseNumber("1,000"), 1.0);   // read as a decimal comma; the coach then says it is off
+  assert.equal(parseNumber("1,000"), null);  // thousands or decimal comma? ask again instead of guessing
+  assert.equal(parseNumber("0.0313 L"), 0.0313);
+  assert.equal(parseNumber("2.5×10−3"), 0.0025);
   assert.ok(close(0.1012, 0.1, 0.02)); assert.ok(!close(0.11, 0.1, 0.02)); assert.ok(!close(null, 0.1));
+});
+
+test("pink flash: bigger additions flash earlier, and never far from the end point", () => {
+  const c = 0.1, veq = 25;
+  const earliest = (add) => { for (let v = 0; v < veq; v = Math.round((v + 0.01) * 100) / 100) if (pinkFlash(c, v, add)) return veq - v; return 0; };
+  const one = earliest(1), half = earliest(0.5), drop = earliest(0.05);
+  assert.ok(one > half && half > drop, `${one} ${half} ${drop}`);
+  assert.ok(one > 1.5 && one < 3.5, "1 mL additions flash about 2 mL before the end point: " + one);
+  assert.ok(drop > 0.05 && drop < 0.2, "single drops flash only in the last ~0.1 mL: " + drop);
+  assert.equal(pinkFlash(c, 26, 0.05), false, "no flash once all the acid is used");
+  assert.equal(pinkFlash(c, 5, 1), false, "no flash early on");
 });

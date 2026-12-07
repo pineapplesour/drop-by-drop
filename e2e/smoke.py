@@ -67,7 +67,7 @@ def run_lab(pg, L, lab, code):
     readings = []
     for _ in range(60):
         L.press("Enter"); m = L.last(); readings.append(m)
-        if "pink flash" in m or "end point" in m: break
+        if "pink flash" in m.lower() or "end point" in m: break
     if "end point" in readings[-1]:   # went straight past: undo and approach by drops
         L.tab_to(r"Undo last"); L.press("Enter"); L.tab_to(r"Add 1 drop", back=True)
     else:
@@ -122,6 +122,28 @@ with sync_playwright() as p:
     # mouse never used: check focus was always visible on a control during the run is hard to automate; we check outline style
     outline = pg.evaluate("() => { document.querySelector('#add-drop').focus(); return getComputedStyle(document.querySelector('#add-drop')).outlineStyle }")
     ok("visible focus ring on buttons", outline == "solid", outline)
+
+    # ---------- 1b. coach and state rules ----------
+    pg.goto(BASE); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
+    pg.click("#start"); [pg.click("#add-one") for _ in range(32)]
+    pg.fill("#a-end", "30"); pg.click('[data-check="end"]'); f = pg.inner_text("#f-end")
+    ok("coach: wrong end point does not reveal the answer", "31.30" not in f and f.startswith("Not quite"), f)
+    pg.fill("#a-mol", "0.003"); pg.click('[data-check="mol"]'); f = pg.inner_text("#f-mol")
+    ok("coach: later steps blocked until step 1 is right", f.startswith("Get step 1 right"), f)
+    pink = pg.evaluate("() => [...document.querySelectorAll('#table tbody tr')].map(r => r.cells).find(c => parseFloat(c[2].textContent) >= 8.2)[1].textContent")
+    pg.fill("#a-end", pink); pg.click('[data-check="end"]'); pg.fill("#a-mol", f"{0.1 * float(pink) / 1000:.4e}"); pg.click('[data-check="mol"]')
+    ok("coach: step 2 accepted after step 1", pg.inner_text("#f-mol").startswith("Correct"), pg.inner_text("#f-mol"))
+    for _ in range(3): pg.click("#undo")
+    ok("coach: undo past the end point clears old 'Correct'", "Correct" not in pg.inner_text("#f-mol") + pg.inner_text("#f-end"), pg.inner_text("#f-mol"))
+    pg.check('input[name="lab"][value="vinegar"]'); pg.click("#add-one"); pg.wait_for_timeout(120); m = pg.inner_text("#live")
+    ok("changing the lab without Start is announced and blocks additions", "Press Start the lab" in m and pg.is_visible("#pending"), m)
+    pg.click("#start"); ok("pending notice cleared by Start", not pg.is_visible("#pending"))
+    flashes = []
+    for _ in range(40):
+        pg.click("#add-drop" if flashes else "#add-one"); pg.wait_for_timeout(100); t = pg.inner_text("#live")
+        if "flash" in t.lower(): flashes.append(t)
+        if "end point" in t: break
+    ok("first flash is explained, later flashes are short", len(flashes) >= 2 and len(flashes[1]) < 45 and "appeared" in flashes[0], " / ".join(flashes[:3]))
 
     # ---------- 2. before page, keyboard only ----------
     pg.goto(BASE + "before.html"); pg.wait_for_timeout(300)

@@ -1,20 +1,28 @@
 import { LABS, DROP_ML, BASE_M, ACID_ML, pH, sampleConcentration, normaliseCode, equivalenceVolume, flaskColour,
-  firstPinkVolume, biggestJump, parseNumber, close, fmt } from "./chem.mjs";
+  pinkFlash, firstPinkVolume, biggestJump, parseNumber, close, fmt } from "./chem.mjs";
 
 const $ = (s) => document.querySelector(s);
 const MAX_ML = 50;
 const KEY = "dropbydrop-v1";
 
 // ---------- state ----------
-let S = { lab: "hcl", code: "A1", points: [], answers: {} };
+let S = { lab: "hcl", code: "A1", points: [], answers: {}, ok: {}, tries: {} };
 let opts = { tone: true, speak: false, contrast: false, size: "100" };
 
 function acidM() { return sampleConcentration(S.code); }
 function vNow() { return S.points.length ? S.points[S.points.length - 1].v : 0; }
-function reading(v) {
+function reading(v, flash = false) {
   const ph = pH(S.lab, acidM(), v);
-  const nearEnd = v + 0.5 >= equivalenceVolume(acidM()) - 1e-9;   // the next half mL would reach the end point
-  return { v: Math.round(v * 100) / 100, ph, col: flaskColour(ph, nearEnd) };
+  return { v: Math.round(v * 100) / 100, ph, flash, col: flaskColour(ph, flash) };
+}
+// the lab on screen (radio + code box) differs from the one running: block additions until Start is pressed
+function pending() {
+  const lab = document.querySelector('input[name="lab"]:checked').value, code = normaliseCode($("#code").value);
+  return lab !== S.lab || (code && code !== S.code);
+}
+function showPending() {
+  const on = pending(); $("#pending").hidden = !on;
+  return on;
 }
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ S, opts })); } catch (e) { /* private mode: keep going without saving */ } }
@@ -63,30 +71,45 @@ function lineFor(p, prev) {
 }
 
 function add(ml) {
+  if (showPending()) { announce("You changed the lab or the sample code. Press Start the lab to begin it."); return; }
   if (!S.points.length) S.points.push(reading(0));
   const v0 = vNow();
   if (v0 >= MAX_ML - 1e-9) { announce("The burette is empty at 50 mL. Choose Start again."); return; }
   const prev = S.points[S.points.length - 1];
-  const p = reading(Math.min(MAX_ML, v0 + ml));
+  const step = Math.min(MAX_ML, v0 + ml) - v0;
+  const firstFlash = !S.points.some((q) => q.flash);
+  const p = reading(v0 + step, pinkFlash(acidM(), v0, step));
   const wasPink = prev.ph >= 8.2;
   S.points.push(p);
   let msg = lineFor(p, prev);
-  if (p.col.id === "flash") msg = `${fmt(p.v)} mL. pH ${phText(p.ph)}. A pink flash faded when you swirled: you are close, add single drops.`;
+  if (p.col.id === "flash") msg = firstFlash
+    ? `${fmt(p.v)} mL. pH ${phText(p.ph)}. A pink flash appeared where the base landed, then faded when you swirled. You are close: add single drops.`
+    : `${fmt(p.v)} mL. pH ${phText(p.ph)}. Pink flash, fades.`;
   if (!wasPink && p.ph >= 8.2) msg += " The pink colour stays. This is your end point. Note this volume.";
   else if (wasPink) msg += " Past the end point.";
   announce(msg);
   tone(p.ph);
   if (!wasPink && p.ph >= 8.2) chime();
   const d = $("#drop"); d.classList.remove("fall"); void d.getBBox?.(); d.classList.add("fall");
-  save(); render(true);
+  readingsChanged(); save(); render(true);
+}
+
+// answers checked against old readings are no longer valid
+function readingsChanged() {
+  if (!S.ok || !Object.values(S.ok).some(Boolean)) return;
+  if (firstPinkVolume(S.points) === S.endOk) return;   // still the same end point (e.g. readings added for step 4)
+  if (S.keptRun && firstPinkVolume(S.points) === null) return;   // a second run (end point kept) that stops before the end point
+  S.ok = {}; S.endOk = null;
+  for (const id of ["end", "mol", "conc", "pka"]) if ($("#f-" + id).textContent) setFb(id, "", "Your readings changed. Press Check again.");
 }
 
 function undo() {
+  if (showPending()) { announce("You changed the lab or the sample code. Press Start the lab to begin it."); return; }
   if (S.points.length <= 1) { announce("Nothing to undo."); return; }
   const gone = S.points.pop();
   const now = S.points[S.points.length - 1];
   announce(`Removed the reading at ${fmt(gone.v)} mL. Now ${lineFor(now)}`);
-  tone(now.ph); save(); render(true);
+  tone(now.ph); readingsChanged(); save(); render(true);
 }
 
 function repeat() {
@@ -95,11 +118,14 @@ function repeat() {
   tone(p.ph);
 }
 
-function start(focusLab) {
-  S.lab = document.querySelector('input[name="lab"]:checked').value;
+function start(focusLab, keepEnd = false) {
+  const lab = document.querySelector('input[name="lab"]:checked').value;
   const c = normaliseCode($("#code").value) || "A1";
-  $("#code").value = c; S.code = c; S.points = [reading(0)]; S.answers = {};
-  for (const id of ["end", "mol", "conc", "pka"]) { $("#a-" + id).value = ""; setFb(id, "", ""); }
+  const keep = keepEnd && lab === S.lab && c === S.code && S.ok && S.ok.end;
+  S.lab = lab; $("#code").value = c; S.code = c; S.points = [reading(0)]; S.keptRun = !!keep;
+  if (keep) { S.ok = { end: true }; for (const id of ["mol", "conc", "pka"]) setFb(id, "", ""); setFb("end", "ok", `Kept your end point from the last run: ${fmt(S.endOk)} mL.`); }
+  else { S.answers = {}; S.ok = {}; S.tries = {}; S.endOk = null; for (const id of ["end", "mol", "conc", "pka"]) { $("#a-" + id).value = ""; setFb(id, "", ""); } }
+  showPending();
   const p = S.points[0];
   save(); render(false);
   if (focusLab) $("#lab").focus();
@@ -143,15 +169,19 @@ function render(fromLab) {
 }
 
 function renderCurve(pts) {
-  const svg = $("#chart"); const W = 640, H = 320, L = 52, R = 16, T = 16, B = 44;
+  // draw in real pixels so the axis text keeps its readable size on phones and at large text sizes
+  const svg = $("#chart"), px = Math.round(svg.getBoundingClientRect().width) || 640;
+  const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const W = Math.max(280, Math.min(900, px)), H = Math.round(Math.max(W < 480 ? 260 : 220, Math.min(360, W * 0.5)) + fs), L = Math.round(fs * 2.6), R = 16, T = 16, B = Math.round(fs * 2.8);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const vmax = Math.max(10, Math.ceil((pts[pts.length - 1].v + 2) / 5) * 5);
   const x = (v) => L + (v / vmax) * (W - L - R), y = (ph) => T + (1 - ph / 14) * (H - T - B);
   let s = `<rect class="band" x="${L}" y="${y(10)}" width="${W - L - R}" height="${y(8.2) - y(10)}"/>`;
-  for (let ph = 0; ph <= 14; ph += 2) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(ph)}" y2="${y(ph)}"/><text x="${L - 10}" y="${y(ph) + 4}" text-anchor="end">${ph}</text>`;
-  const step = vmax <= 20 ? 2 : 5;
-  for (let v = 0; v <= vmax; v += step) s += `<text x="${x(v)}" y="${H - B + 20}" text-anchor="middle">${v}</text>`;
+  for (let ph = 0; ph <= 14; ph += (H - T - B) / fs < 14 ? 7 : 2) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(ph)}" y2="${y(ph)}"/><text x="${L - 10}" y="${y(ph) + 4}" text-anchor="end">${ph}</text>`;
+  const step = (W - L - R) / fs < 22 ? 10 : vmax <= 20 ? 2 : 5;
+  for (let v = 0; v <= vmax; v += step) s += `<text x="${x(v)}" y="${H - B + fs * 1.2}" text-anchor="middle">${v}</text>`;
   s += `<line class="axis" x1="${L}" x2="${L}" y1="${T}" y2="${H - B}"/><line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
-  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Base added (mL)</text><text x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">pH</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Base added (mL)</text><text x="${fs * 0.9}" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 ${fs * 0.9} ${(T + H - B) / 2})">pH</text>`;
   s += `<text x="${W - R - 4}" y="${y(10) - 4}" text-anchor="end">pink range</text>`;
   if (pts.length > 1) s += `<polyline class="line" points="${pts.map((p) => `${x(p.v).toFixed(1)},${y(p.ph).toFixed(1)}`).join(" ")}"/>`;
   pts.forEach((p) => { s += `<circle class="pt${p.ph >= 8.2 ? " pinkpt" : ""}" cx="${x(p.v).toFixed(1)}" cy="${y(p.ph).toFixed(1)}" r="${pts.length > 60 ? 2.5 : 4}"/>`; });
@@ -211,47 +241,59 @@ function gotoJump() {
 function setFb(id, cls, msg) { const f = $("#f-" + id); f.className = "fb " + cls; f.textContent = msg; }
 function check(id) {
   const raw = $("#a-" + id).value, n = parseNumber(raw);
-  S.answers[id] = raw; save();
-  if (n === null) { setFb(id, "no", raw.trim() ? "That does not look like a number. Try for example 0.0025 or 2.5e-3." : "Type a number first."); return; }
-  const pts = S.points, pink = firstPinkVolume(pts), veq = equivalenceVolume(acidM());
-  const endUsed = parseNumber(S.answers.end) ?? pink;
+  S.answers[id] = raw; S.ok = S.ok || {}; S.tries = S.tries || {}; save();
+  if (n === null) { setFb(id, "no", raw.trim() ? "That does not look like a number. Use a point for decimals, for example 0.0025 or 2.5e-3." : "Type a number first."); return; }
+  const pts = S.points, pink = firstPinkVolume(pts);
   if (id === "end") {
     if (pink === null) { setFb(id, "no", "Your flask has not stayed pink yet. Keep adding base in step 2."); return; }
+    const i = pts.findIndex((r) => r.ph >= 8.2), before = pts[i - 1];
     if (Math.abs(n - pink) < 0.005) {
-      const before = pts[pts.findIndex((r) => r.ph >= 8.2) - 1];
+      S.ok.end = true; S.endOk = pink; S.tries.end = 0;
       const step = pink - before.v;
       setFb(id, "ok", step > 0.051
-        ? `Correct, ${fmt(pink)} mL. Your last addition was ${fmt(step)} mL, so the true end point is somewhere in that gap. Single drops near the end give a sharper answer.`
+        ? `Correct, ${fmt(pink)} mL. Your last addition was ${fmt(step)} mL, so the true end point is somewhere between ${fmt(before.v)} and ${fmt(pink)} mL. Single drops near the end give a sharper answer.`
         : `Correct, ${fmt(pink)} mL. You reached it with a single drop, so your end point is within one drop (0.05 mL).`);
-    } else setFb(id, "no", `Not quite. Find the first reading where the pink colour stays (not the pink flash that fades). Your readings say ${fmt(pink)} mL.`);
-    return;
+    } else {
+      S.ok.end = false; const t = (S.tries.end = (S.tries.end || 0) + 1);
+      setFb(id, "no", t === 1
+        ? "Not quite. Look for the first reading where the pink colour stays after swirling, not a pink flash that fades. Use What happened, the table or the slider."
+        : t === 2
+          ? `Not quite. Hint: it is the reading just after ${fmt(before.v)} mL. In What happened it is marked "first pink that stays".`
+          : `The first reading that stayed pink was ${fmt(pink)} mL. Type that to go on.`);
+    }
+    save(); return;
   }
-  if (endUsed === null) { setFb(id, "no", "Do step 1 first."); return; }
-  const mol = BASE_M * endUsed / 1000;
+  if (!S.ok.end || S.endOk == null) { setFb(id, "no", "Get step 1 right first: every later step uses your end-point volume."); return; }
+  const endUsed = S.endOk, mol = BASE_M * endUsed / 1000;
   if (id === "mol") {
-    if (close(n, mol, 0.01)) setFb(id, "ok", `Correct: 0.100 mol/L x ${fmt(endUsed / 1000, 5)} L = ${mol.toExponential(3)} mol.`);
+    if (close(n, mol, 0.01)) { S.ok.mol = true; setFb(id, "ok", `Correct: 0.100 mol/L x ${fmt(endUsed / 1000, 5)} L = ${mol.toExponential(3)} mol.`); }
     else if (close(n, BASE_M * endUsed, 0.01)) setFb(id, "no", "Close: you used millilitres. Divide the volume by 1000 to get litres first.");
     else setFb(id, "no", `Not quite. Multiply 0.100 mol/L by your end-point volume in litres (${fmt(endUsed)} mL / 1000).`);
-    return;
+    save(); return;
   }
   if (id === "conc") {
     const c = mol / (ACID_ML / 1000), truth = acidM();
     if (close(n, c, 0.01)) {
+      S.ok.conc = true;
       const err = (c - truth) / truth * 100;
-      setFb(id, "ok", `Correct for your end point: ${fmt(c, 4)} mol/L. The made-up true value for sample ${S.code} was ${fmt(truth, 4)} mol/L, so your lab result is ${Math.abs(err) < 0.05 ? "spot on" : `${fmt(Math.abs(err), 1)}% ${err > 0 ? "too high" : "too low"}`}.${Math.abs(err) > 1 ? " Overshooting the end point makes the answer too high: go slower near the end." : ""}`);
-      announce("Step 3 correct."); chime();
+      const why = err > 1 ? " Most of that error is the size of your last addition: you passed the end point by up to that much. Go slower near the end."
+        : err < -1 ? " An answer that is too low means the end point you used came before the real one." : "";
+      setFb(id, "ok", `Correct for your end point: ${fmt(c, 4)} mol/L. The made-up true value for sample ${S.code} was ${fmt(truth, 4)} mol/L, so your lab result is ${Math.abs(err) < 0.05 ? "spot on" : `${fmt(Math.abs(err), 1)}% ${err > 0 ? "too high" : "too low"}`}.${why}`);
+      chime();
     } else if (close(n, mol, 0.01)) setFb(id, "no", "That is the number of moles. Now divide by the acid volume in litres, 0.02500 L.");
     else if (close(n, mol / ACID_ML, 0.01)) setFb(id, "no", "Close: divide by 0.02500 L, not 25.00 mL.");
-    else setFb(id, "no", `Not quite. Divide your moles by 0.02500 L.`);
-    return;
+    else setFb(id, "no", `Not quite. Divide your moles of sodium hydroxide by 0.02500 L.`);
+    save(); return;
   }
   if (id === "pka") {
     const half = endUsed / 2;
     const near = pts.reduce((b, q) => (Math.abs(q.v - half) < Math.abs(b.v - half) ? q : b), pts[0]);
-    const phHalf = pH(S.lab, acidM(), half);
-    if (Math.abs(near.v - half) > 1.0) { setFb(id, "no", `You have no reading near ${fmt(half)} mL (half of ${fmt(endUsed)} mL). Start again with the same code and stop at about ${fmt(half)} mL.`); return; }
-    if (Math.abs(n - near.ph) <= 0.1 || Math.abs(n - phHalf) <= 0.1) setFb(id, "ok", `Yes. Your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}. The textbook pKa of acetic acid is 4.76. Close to halfway the curve is flat: adding base barely changes the pH. That is a buffer.`);
-    else setFb(id, "no", `Not quite. Your reading closest to ${fmt(half)} mL is at ${fmt(near.v)} mL. What pH does it show?`);
+    if (Math.abs(near.v - half) > 1.0) { setFb(id, "no", `You have no reading near ${fmt(half)} mL (half of ${fmt(endUsed)} mL). Choose "Start again with the same code" below, add base to about ${fmt(half)} mL, then check again. Your end point is kept.`); return; }
+    if (Math.abs(n - near.ph) <= 0.05) {
+      S.ok.pka = true;
+      setFb(id, "ok", `Yes: your reading at ${fmt(near.v)} mL was pH ${phText(near.ph)}, so your pKa is about ${fmt(near.ph, 1)}. The textbook value is 4.76${Math.abs(near.v - half) > 0.05 ? `; your reading is ${fmt(Math.abs(near.v - half))} mL from exactly halfway, which explains a small difference` : ""}. Near halfway the curve is flat: adding base barely changes the pH. That is a buffer.`);
+    } else setFb(id, "no", `Not quite. Your reading closest to ${fmt(half)} mL is at ${fmt(near.v)} mL. What pH does it show? Use the slider or the table.`);
+    save();
   }
 }
 
@@ -286,17 +328,19 @@ function applyOpts() {
 load(); applyOpts();
 document.querySelector(`input[name="lab"][value="${S.lab}"]`).checked = true;
 $("#code").value = S.code;
-if (!S.points.length) S.points = [reading(0)]; else S.points = S.points.map((p) => reading(p.v));
+if (!S.points.length) S.points = [reading(0)]; else S.points = S.points.map((p) => reading(p.v, !!p.flash));
 for (const [k, v] of Object.entries(S.answers || {})) { const el = $("#a-" + k); if (el) el.value = v; }
 render(false);
 
 $("#start").addEventListener("click", () => start(true));
-$("#again").addEventListener("click", () => { document.querySelector(`input[name="lab"][value="${S.lab}"]`).checked = true; $("#code").value = S.code; start(true); });
+$("#again").addEventListener("click", () => { document.querySelector(`input[name="lab"][value="${S.lab}"]`).checked = true; $("#code").value = S.code; start(true, true); });
 $("#new-code").addEventListener("click", () => {
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ"; const c = abc[Math.floor(Math.random() * abc.length)] + (1 + Math.floor(Math.random() * 99));
   $("#code").value = c; announce(`New sample code ${c.split("").join(" ")}. Choose Start the lab.`);
 });
+$("#code").addEventListener("input", showPending);
 document.querySelectorAll('input[name="lab"]').forEach((r) => r.addEventListener("change", () => {
+  showPending();
   $("#setup-text").querySelector("p").innerHTML = `<b>In the flask:</b> 25.00 mL of ${r.value === "vinegar" ? "diluted vinegar (acetic acid)" : "hydrochloric acid"} of unknown concentration, with 2 drops of phenolphthalein indicator. Phenolphthalein is colourless in acid and turns pink once all the acid has been used up.`;
 }));
 $("#add-drop").addEventListener("click", () => add(DROP_ML));
@@ -319,7 +363,7 @@ $("#download").addEventListener("click", download);
 $("#opt-tone").addEventListener("change", (e) => { opts.tone = e.target.checked; save(); if (opts.tone) tone(7); });
 $("#opt-speak").addEventListener("change", (e) => { opts.speak = e.target.checked; save(); if (!opts.speak && "speechSynthesis" in window) speechSynthesis.cancel(); });
 $("#opt-contrast").addEventListener("change", (e) => { opts.contrast = e.target.checked; applyOpts(); save(); });
-$("#opt-size").addEventListener("change", (e) => { opts.size = e.target.value; applyOpts(); save(); });
+$("#opt-size").addEventListener("change", (e) => { opts.size = e.target.value; applyOpts(); save(); renderCurve(S.points.length ? S.points : [reading(0)]); });
 $("#clear-data").addEventListener("click", () => {
   try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
   opts = { tone: true, speak: false, contrast: false, size: "100" }; S = { lab: "hcl", code: "A1", points: [reading(0)], answers: {} };
@@ -329,3 +373,4 @@ $("#clear-data").addEventListener("click", () => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#settings").open) { $("#settings").open = false; $("#settings summary").focus(); } });
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => renderCurve(S.points.length ? S.points : [reading(0)]), 150); });

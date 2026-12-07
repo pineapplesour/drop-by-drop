@@ -52,15 +52,26 @@ export function pH(lab, acidM, vb) {
 export function equivalenceVolume(acidM) { return acidM * ACID_ML / BASE_M; }
 
 // Phenolphthalein: colourless below about pH 8.2, faint pink to pH 9, pink, then deep pink-purple in strong base.
-// `nearEnd` is true when the next half millilitre would pass the end point: a pink flash shows where
-// the drop lands and fades on swirling, the cue real students use to slow down.
-export function flaskColour(ph, nearEnd) {
-  if (ph < 8.2) return nearEnd
-    ? { id: "flash", text: "Colourless. A pink flash appeared where the drop landed, then faded when you swirled. You are close: add one drop at a time.", short: "colourless, pink flash faded" }
+// `flash`: the addition briefly turned the liquid pink where it landed, but swirling mixed it away (bulk still acidic).
+export function flaskColour(ph, flash) {
+  if (ph < 8.2) return flash
+    ? { id: "flash", text: "Colourless. A pink flash appeared where the base landed, then faded when you swirled. You are close: add one drop at a time.", short: "colourless, pink flash faded" }
     : { id: "clear", text: "Colourless.", short: "colourless" };
   if (ph < 9.0) return { id: "faint", text: "Faint pink that stays after swirling.", short: "faint pink, stays" };
   if (ph < 10.5) return { id: "pink", text: "Pink that stays after swirling.", short: "pink, stays" };
   return { id: "deep", text: "Deep pink-purple.", short: "deep pink-purple" };
+}
+
+// Local-mixing model of the pink flash. Before you swirl, the added base mixes with only part of the liquid
+// (LOCAL_ML = 25 mL, about half the liquid; a modelling choice, not a measured value). If the added
+// hydroxide is more than the acid left in that part, that part turns basic and pink for a moment.
+// So a big addition flashes early (1 mL: about 2 mL before the end point) and a single drop flashes only in the
+// last ~0.1 mL, as in a real flask. Volumes in mL, amounts in mmol.
+export const LOCAL_ML = 25;
+export function pinkFlash(acidM, vBefore, addMl) {
+  const acidLeft = acidM * ACID_ML - BASE_M * vBefore;
+  if (acidLeft <= 0) return false;
+  return BASE_M * addMl > acidLeft * LOCAL_ML / (ACID_ML + vBefore);
 }
 
 // The first reading where the indicator stays pink is the student's end point.
@@ -83,8 +94,9 @@ export function biggestJump(points) {
 export function parseNumber(text) {
   let s = String(text ?? "").trim().toLowerCase().replace(/\s+/g, "");
   if (!s) return null;
-  s = s.replace(/(mol\/l|mol\/dm3|mol|ml|m)$/, "");
-  s = s.replace(/[×x*]10\^?\(?([+-−]?\d+)\)?$/, (m, e) => "e" + e.replace("−", "-"));
+  s = s.replace(/(mol\/l|mol\/dm3|mol|ml|l|m)$/, "");
+  s = s.replace(/[×x*]10\^?\(?([+\-−]?\d+)\)?$/, (m, e) => "e" + e.replace("−", "-"));
+  if (/^\d{1,3},\d{3}$/.test(s)) return null;   // "1,000": thousands or decimal? Ask again rather than guess.
   if (/^\d+,\d+(e[+-]?\d+)?$/.test(s)) s = s.replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(s)) return null;
   const n = Number(s);

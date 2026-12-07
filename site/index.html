@@ -36,7 +36,7 @@
   <section class="hero" aria-labelledby="h-title">
     <h1 id="h-title">A titration lab you can do by keyboard, by ear or by sight</h1>
     <p class="lead">Add base to an acid one drop at a time, notice when the colour changes, and work out how strong the acid was. Every reading is given as text, as a tone and as a picture, so you can do the whole lab with a screen reader, a keyboard or a touch screen.</p>
-    <p class="note">Works offline after the first visit. The whole app is under 60 KB. Nothing you type leaves your device.</p>
+    <p class="note">Works offline after the first visit. The whole app is about 50 KB. Nothing you type leaves your device.</p>
   </section>
 
   <section class="card" aria-labelledby="h-setup">
@@ -64,6 +64,7 @@
   <section class="card" id="lab" aria-labelledby="h-lab" tabindex="-1">
     <h2 id="h-lab"><span class="step" aria-hidden="true">2</span>Titrate</h2>
     <p class="goal" id="goal">Find the concentration of the hydrochloric acid in the flask.</p>
+    <p class="pending" id="pending" hidden>You changed the lab or the sample code. Press <b>Start the lab</b> to begin it; the buttons below still belong to the lab that is running.</p>
     <div class="bench">
       <svg class="flask-art" id="art" viewBox="0 0 120 220" aria-hidden="true" focusable="false">
         <rect x="52" y="4" width="16" height="118" rx="3" class="glass"/>
@@ -88,7 +89,7 @@
       <button type="button" class="btn ghost" id="undo" aria-keyshortcuts="U">Undo last</button>
       <button type="button" class="btn ghost" id="repeat" aria-keyshortcuts="R">Repeat reading</button>
     </div>
-    <p class="help" id="lab-help">Tip: keep the focus on "Add 1 drop" and press Enter or Space for each drop. Shortcut keys (when the focus is in the lab): D drop, H half millilitre, M one millilitre, U undo, R repeat. A tone plays with every reading; higher pitch means higher pH. Start with bigger additions, then slow to single drops when you hear a pink flash.</p>
+    <p class="help" id="lab-help">Tip: keep the focus on "Add 1 drop" and press Enter or Space for each drop. With NVDA or JAWS in browse mode, use the buttons; the letter shortcuts (D drop, H half millilitre, M one millilitre, U undo, R repeat) are for keyboard users without a screen reader, or in focus mode. A tone plays with every reading; higher pitch means higher pH. Start with bigger additions, then slow to single drops when you hear a pink flash.</p>
     <h3 class="log-h" id="log-h">What happened</h3>
     <ol class="log" id="log" aria-labelledby="log-h" tabindex="0"></ol>
   </section>
@@ -96,7 +97,7 @@
   <section class="card" id="curve" aria-labelledby="h-curve">
     <h2 id="h-curve"><span class="step" aria-hidden="true">3</span>Your titration curve</h2>
     <p id="curve-summary" class="summary">No readings yet. Add some base first.</p>
-    <svg id="chart" class="chart" viewBox="0 0 640 320" role="img" aria-labelledby="curve-summary" focusable="false"></svg>
+    <svg id="chart" class="chart" viewBox="0 0 640 320" aria-hidden="true" focusable="false"></svg>
     <div class="explore">
       <label for="explore">Explore your readings one by one <small>(arrow keys move between readings)</small></label>
       <input type="range" id="explore" min="0" max="0" step="1" value="0" disabled>
@@ -156,7 +157,7 @@
 
   <section class="about" aria-labelledby="h-about">
     <h2 id="h-about">About this lab</h2>
-    <p>Many virtual titration labs ask you to drag a tap with a mouse and watch for a colour change and a steep curve. That leaves out learners who are blind or have low vision, who cannot use a mouse, or who are colour blind. Drop by Drop gives the same lab as buttons, words, tones and a table. <a href="before.html">See the kind of lab it replaces</a>.</p>
+    <p>Many virtual titration labs ask you to drag a tap with a mouse and watch for a colour change and a steep curve. Even when the buttons work with a keyboard, the results usually do not reach a screen reader: in four free online titration simulators we tested, pressing the add button 40 times by keyboard announced no pH and no colour change. Drop by Drop gives the same lab as buttons, words, tones and a table. <a href="before.html">See the kind of lab it replaces</a>.</p>
     <p>The pH values are calculated from the chemistry (a charge balance), not recorded. The unknowns are made up. Not yet tested by blind students: please tell us what does not work.</p>
     <p>Made by Hyeongbin Park (Yonsei University) for AccessED Hacks. <a href="https://github.com/pineapplesour/drop-by-drop">Source code</a>.</p>
   </section>

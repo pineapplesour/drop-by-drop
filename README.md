@@ -18,7 +18,7 @@ Drop by Drop is the same lab as buttons, words, tones and a table:
 - **Lab 2 (vinegar, a weak acid)** adds a pKa step: the pH at half the end-point volume.
 - **Repeat runs:** finished runs for a sample are kept and the app says when two end points agree within 0.10 mL (concordant).
 - **A plain text lab record** to download, for a braille display or to hand in.
-- **Teacher answer key** ([site/teacher.html](site/teacher.html)): true values for any list of sample codes.
+- **Teacher answer key** ([site/teacher.html](site/teacher.html), not linked from the lab): true values for any list of sample codes. It is public, so use codes for practice, not graded tests.
 - **Low bandwidth, shared devices:** about 62 KB for all pages (23 KB compressed), no external requests, works offline after the first visit, nothing leaves the device, one button forgets the lab and settings.
 - Text size up to 200%, high-contrast mode, visible focus, reduced motion respected.
 

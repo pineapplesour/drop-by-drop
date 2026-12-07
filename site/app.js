@@ -85,13 +85,17 @@ function add(ml) {
   if (p.col.id === "flash") msg = firstFlash
     ? `${fmt(p.v)} mL. pH ${phText(p.ph)}. A pink flash appeared where the base landed, then faded when you swirled. You are close: add single drops.`
     : `${fmt(p.v)} mL. pH ${phText(p.ph)}. Pink flash, fades.`;
-  if (!wasPink && p.ph >= 8.2) msg += " The pink colour stays. This is your end point. Note this volume.";
+  if (!wasPink && p.ph >= 8.2) msg = msg.replace(/ (Faint pink|Pink|Deep pink-purple)[^.]*\./, "") + " The pink colour stays. This is your end point. Note this volume.";
   else if (wasPink) msg += " Past the end point.";
   announce(msg);
   tone(p.ph);
   if (!wasPink && p.ph >= 8.2) {
     chime();
-    const k = S.lab + ":" + S.code; S.runs = S.runs || {}; (S.runs[k] = S.runs[k] || []).push({ end: p.v, step: Math.round(step * 100) / 100 });
+    // one finished run per Start: undoing and re-adding the same drop is not a second titration
+    if (!S.runRecorded) {
+      const k = S.lab + ":" + S.code; S.runs = S.runs || {}; (S.runs[k] = S.runs[k] || []).push({ end: p.v, step: Math.round(step * 100) / 100 });
+      S.runRecorded = true;
+    }
   }
   const d = $("#drop"); d.classList.remove("fall"); void d.getBBox?.(); d.classList.add("fall");
   readingsChanged(); save(); render(true);
@@ -111,6 +115,9 @@ function undo() {
   if (S.points.length <= 1) { announce("Nothing to undo."); return; }
   const gone = S.points.pop();
   const now = S.points[S.points.length - 1];
+  if (S.runRecorded && gone.ph >= 8.2 && now.ph < 8.2) {   // undone back before the end point: this run is not finished any more
+    const k = S.lab + ":" + S.code; if (S.runs && S.runs[k]) S.runs[k].pop(); S.runRecorded = false;
+  }
   announce(`Removed the reading at ${fmt(gone.v)} mL. Now ${lineFor(now)}`);
   tone(now.ph); readingsChanged(); save(); render(true);
 }
@@ -124,9 +131,9 @@ function repeat() {
 function start(focusLab, keepEnd = false) {
   const lab = document.querySelector('input[name="lab"]:checked').value;
   const typed = $("#code").value.trim(), c = normaliseCode(typed) || "A1";
-  $("#code-help").textContent = typed.toUpperCase() === c ? "Letters and numbers only." : `Letters and numbers only, up to 8. We used ${c}.`;
+  $("#code-help").textContent = typed.toUpperCase() === c ? "Letters and numbers only." : typed ? `Letters and numbers only, up to 8. We used ${c}.` : "No code typed, so we used A1.";
   const keep = keepEnd && lab === S.lab && c === S.code && S.ok && S.ok.end;
-  S.lab = lab; $("#code").value = c; S.code = c; S.points = [reading(0)]; S.keptRun = !!keep;
+  S.lab = lab; $("#code").value = c; S.code = c; S.points = [reading(0)]; S.keptRun = !!keep; S.runRecorded = false;
   if (keep) { S.ok = { end: true }; for (const id of ["mol", "conc", "pka"]) setFb(id, "", ""); setFb("end", "ok", `Kept your end point from the last run: ${fmt(S.endOk)} mL.`); }
   else { S.answers = {}; S.ok = {}; S.tries = {}; S.endOk = null; for (const id of ["end", "mol", "conc", "pka"]) { $("#a-" + id).value = ""; setFb(id, "", ""); } }
   showPending();
@@ -281,7 +288,8 @@ function check(id) {
       S.ok.conc = true;
       const err = (c - truth) / truth * 100;
       const why = err > 1 ? " Most of that error is the size of your last addition: you passed the end point by up to that much. Go slower near the end."
-        : err < -1 ? " An answer that is too low means the end point you used came before the real one." : "";
+        : err < -1 ? " An answer that is too low means the end point you used came before the real one."
+        : err > 0.05 && S.lab === "hcl" ? " That small error is real chemistry: phenolphthalein turns pink at about pH 8.2, a little after the acid is used up (pH 7), so the colour appears up to one drop late. This is called indicator error." : "";
       setFb(id, "ok", `Correct for your end point: ${fmt(c, 4)} mol/L. The made-up true value for sample ${S.code} was ${fmt(truth, 4)} mol/L, so your lab result is ${Math.abs(err) < 0.05 ? "spot on" : `${fmt(Math.abs(err), 1)}% ${err > 0 ? "too high" : "too low"}`}.${why}`);
       chime();
     } else if (close(n, mol, 0.01)) setFb(id, "no", "That is the number of moles. Now divide by the acid volume in litres, 0.02500 L.");

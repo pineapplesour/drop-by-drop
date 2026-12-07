@@ -78,6 +78,7 @@ test("number parsing accepts what learners type", () => {
   assert.equal(parseNumber("1,000"), null);  // thousands or decimal comma? ask again instead of guessing
   assert.equal(parseNumber("0.0313 L"), 0.0313);
   assert.equal(parseNumber("2.5×10−3"), 0.0025);
+  assert.equal(parseNumber("3.13×10⁻³"), 0.00313);
   assert.ok(close(0.1012, 0.1, 0.02)); assert.ok(!close(0.11, 0.1, 0.02)); assert.ok(!close(null, 0.1));
 });
 

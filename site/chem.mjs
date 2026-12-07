@@ -92,7 +92,8 @@ export function biggestJump(points) {
 
 // Number parsing that accepts what learners type: "0.0025", "2.5e-3", "2.5 x 10^-3", "2,5" (decimal comma).
 export function parseNumber(text) {
-  let s = String(text ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  let s = String(text ?? "").trim().toLowerCase().replace(/\s+/g, "")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, (ch) => "0123456789-+"["⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺".indexOf(ch)]).replace(/−/g, "-");
   if (!s) return null;
   s = s.replace(/(mol\/l|mol\/dm3|mol|ml|l|m)$/, "");
   s = s.replace(/[×x*]10\^?\(?([+\-−]?\d+)\)?$/, (m, e) => "e" + e.replace("−", "-"));

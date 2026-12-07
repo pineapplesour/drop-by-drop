@@ -144,6 +144,8 @@ with sync_playwright() as p:
         if "flash" in t.lower(): flashes.append(t)
         if "end point" in t: break
     ok("repeat runs are recorded", "run 1" in pg.inner_text("#runs"), pg.inner_text("#runs")[:120])
+    pg.click("#undo"); pg.click("#undo"); pg.click("#add-drop"); pg.click("#add-drop"); pg.wait_for_timeout(100)
+    ok("undo and redo of the same end point is not a second run", "run 2" not in pg.inner_text("#runs") and "concordant" not in pg.inner_text("#runs"), pg.inner_text("#runs")[:160])
     pg.click("#start"); pg.focus("#add-one")
     for _ in range(52): pg.keyboard.press("Enter")
     pg.wait_for_timeout(150)

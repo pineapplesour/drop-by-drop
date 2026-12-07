@@ -277,14 +277,15 @@ function check(id) {
   if (!S.ok.end || S.endOk == null) { setFb(id, "no", "Get step 1 right first: every later step uses your end-point volume."); return; }
   const endUsed = S.endOk, mol = BASE_M * endUsed / 1000;
   if (id === "mol") {
-    if (close(n, mol, 0.01)) { S.ok.mol = true; setFb(id, "ok", `Correct: 0.100 mol/L x ${fmt(endUsed / 1000, 5)} L = ${mol.toExponential(3)} mol.`); }
+    if (close(n, mol, 0.003)) { S.ok.mol = true; setFb(id, "ok", `Correct: 0.100 mol/L x ${fmt(endUsed / 1000, 5)} L = ${mol.toExponential(3)} mol.`); }
+    else if (close(n, mol, 0.02)) setFb(id, "no", "Very close: check your rounding. Keep at least 3 significant figures, for example 3.13e-3.");
     else if (close(n, BASE_M * endUsed, 0.01)) setFb(id, "no", "Close: you used millilitres. Divide the volume by 1000 to get litres first.");
     else setFb(id, "no", `Not quite. Multiply 0.100 mol/L by your end-point volume in litres (${fmt(endUsed)} mL / 1000).`);
     save(); return;
   }
   if (id === "conc") {
     const c = mol / (ACID_ML / 1000), truth = acidM();
-    if (close(n, c, 0.01)) {
+    if (close(n, c, 0.003)) {
       S.ok.conc = true;
       const err = (c - truth) / truth * 100;
       const why = err > 1 ? " Most of that error is the size of your last addition: you passed the end point by up to that much. Go slower near the end."
@@ -292,7 +293,8 @@ function check(id) {
         : err > 0.05 ? " That small error comes from drop size: the pink can only appear on the first drop past the equivalence point, so you can overshoot by up to one drop (0.05 mL). Phenolphthalein's own colour-change error is much smaller than one drop here." : "";
       setFb(id, "ok", `Correct for your end point: ${fmt(c, 4)} mol/L. The made-up true value for sample ${S.code} was ${fmt(truth, 4)} mol/L, so your lab result is ${Math.abs(err) < 0.05 ? "spot on" : `${fmt(Math.abs(err), 1)}% ${err > 0 ? "too high" : "too low"}`}.${why}`);
       chime();
-    } else if (close(n, mol, 0.01)) setFb(id, "no", "That is the number of moles. Now divide by the acid volume in litres, 0.02500 L.");
+    } else if (close(n, c, 0.02)) setFb(id, "no", "Very close: check your rounding. Keep at least 3 significant figures.");
+    else if (close(n, mol, 0.01)) setFb(id, "no", "That is the number of moles. Now divide by the acid volume in litres, 0.02500 L.");
     else if (close(n, mol / ACID_ML, 0.01)) setFb(id, "no", "Close: divide by 0.02500 L, not 25.00 mL.");
     else setFb(id, "no", `Not quite. Divide your moles of sodium hydroxide by 0.02500 L.`);
     save(); return;

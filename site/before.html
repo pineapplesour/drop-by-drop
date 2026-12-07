@@ -12,10 +12,11 @@
   <section class="hero">
     <p class="note"><a href="./">Back to Drop by Drop</a></p>
     <h1>Before: the kind of virtual lab Drop by Drop replaces</h1>
-    <p class="lead">This page is our own mock of a pattern we measured in four free online titration simulators (see research/REAL_SIMS.md in the source code). It is not a copy of any product. There is an "Add drop" button you can reach with the keyboard, but the result (pH, colour, curve) is only drawn in a picture, so a screen reader hears nothing.</p>
+    <p class="lead">This page is our own mock of a pattern we measured in four free online titration simulators (see research/REAL_SIMS.md in the source code). It is not a copy of any product. There is an "Add drop" button you can reach with the keyboard, and the volume and pH are on the page as text. But nothing is announced when you press it: to hear the result you must leave the button and find the numbers. The colour change and the curve are only drawn in a picture.</p>
     <p class="note">Try it with a screen reader, then try the real lab.</p>
   </section>
   <div class="card"><button type="button" class="btn" id="mock-add">Add drop</button> <button type="button" class="btn ghost" id="mock-reset">Reset</button>
+  <p class="mock-read">Volume: <span id="mock-v">0.00</span> mL &middot; pH <span id="mock-ph">-</span></p>
   <canvas id="c" width="720" height="380" class="mock-canvas"></canvas></div>
 </main>
 <script type="module" src="before.js"></script>

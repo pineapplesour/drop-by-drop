@@ -131,6 +131,7 @@ th { color: var(--ink3); font-weight: 600; font-size: .9375rem; }
   .controls #add-drop { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.mock-read { font-weight: 700; margin: 12px 0 0; }
 .mock-canvas { width: 100%; height: auto; touch-action: none; display: block; }
 .pick > span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 400px) { .wrap { padding: 0 10px; } .card { padding: 14px; } .pick { padding: 10px; gap: 8px; } }

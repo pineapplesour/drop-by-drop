@@ -145,17 +145,17 @@ with sync_playwright() as p:
         if "end point" in t: break
     ok("first flash is explained, later flashes are short", len(flashes) >= 2 and len(flashes[1]) < 45 and "appeared" in flashes[0], " / ".join(flashes[:3]))
 
-    # ---------- 2. before page, keyboard only ----------
+    # ---------- 2. before page (mock of the measured pattern) ----------
     pg.goto(BASE + "before.html"); pg.wait_for_timeout(300)
-    stops = []
+    reached = False
     for _ in range(10):
-        pg.keyboard.press("Tab"); stops.append(pg.evaluate("document.activeElement.tagName + ' ' + (document.activeElement.textContent||'').trim().slice(0,30)"))
-    pg.evaluate("document.activeElement && document.activeElement.blur()")
-    for k in ["Space", "ArrowRight", "ArrowDown", "d"]: pg.keyboard.press(k)
-    pg.wait_for_timeout(500)
+        pg.keyboard.press("Tab")
+        if pg.evaluate("document.activeElement.id") == "mock-add": reached = True; break
+    for _ in range(10): pg.keyboard.press("Enter"); pg.wait_for_timeout(60)
+    said = pg.evaluate("() => [...document.querySelectorAll('[aria-live],[role=status],[role=alert],[role=log]')].map(e => e.textContent).join('')")
     canvas_name = pg.evaluate("() => { const c = document.querySelector('canvas'); return c.getAttribute('aria-label') || c.textContent || '' }")
-    R["before"] = {"tab_stops": sorted(set(stops)), "canvas_accessible_name": canvas_name}
-    ok("before mock: no keyboard control reaches the tap", all(not s.startswith("CANVAS") for s in stops), str(sorted(set(stops))))
+    R["before"] = {"add_button_reached": reached, "announced": said, "canvas_accessible_name": canvas_name}
+    ok("before mock: add button works by keyboard but nothing is announced", reached and not said and not canvas_name, json.dumps(R["before"]))
 
     # ---------- 3. axe ----------
     if AXE:

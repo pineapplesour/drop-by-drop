@@ -14,9 +14,14 @@ function draw() {
   g.strokeStyle = "#6b7684"; g.strokeRect(300, 30, 390, 300);
   g.strokeStyle = "#1b64da"; g.lineWidth = 3; g.beginPath();
   pts.forEach(([x, y], i) => { const px = 300 + x / 50 * 390, py = 330 - y / 14 * 300; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+  g.fillStyle = "#191f28"; g.font = "16px sans-serif"; g.fillText(`V = ${v.toFixed(2)} mL   pH = ${pts[pts.length - 1][1].toFixed(2)}`, 310, 56);
 }
 c.addEventListener("pointerdown", (e) => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * 720 / r.width, y = (e.clientY - r.top) * 380 / r.height; if (y > 210 && y < 245 && x > 70 && x < 220) drag = x; });
 window.addEventListener("pointermove", (e) => { if (drag === null) return; const r = c.getBoundingClientRect(); open = Math.max(0, Math.min(1, ((e.clientX - r.left) * 720 / r.width - drag) / 60)); });
 window.addEventListener("pointerup", () => { drag = null; open = 0; });
+function addMl(ml) { v = Math.min(50, v + ml); pts.push([v, pH("hcl", acid, v)]); draw(); }
+document.getElementById("mock-add").addEventListener("click", () => addMl(0.5));
+document.getElementById("mock-reset").addEventListener("click", () => { v = 0; pts.length = 1; draw(); });
+// the pH is drawn as text inside the canvas only
 setInterval(() => { if (open > 0 && v < 50) { v = Math.min(50, v + open * 0.12); pts.push([v, pH("hcl", acid, v)]); } draw(); }, 50);
 draw();

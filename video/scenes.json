@@ -1,11 +1,11 @@
 [
  {
   "id": "title",
-  "say": "Drop by Drop is a chemistry titration lab you can do by keyboard, by ear or by sight. It is built around one learner: a blind student who uses a screen reader."
+  "say": "Drop by Drop is a titration lab you can do by keyboard, by ear or by sight, built around one learner: a blind student who uses a screen reader."
  },
  {
   "id": "before",
-  "say": "Here is the kind of virtual lab many classes use: drag a tap with the mouse, and watch for pink. With a keyboard, Tab reaches one link. A screen reader finds a picture with no name. So the blind student watches a partner do the lab."
+  "say": "Many free online titration labs have an Add button you can reach with the keyboard. But in the four we checked, pressing it forty times told the screen reader nothing: no pH, no colour. Here is a mock of that pattern. Press, and silence. So the blind student watches a partner do the lab."
  },
  {
   "id": "start",
@@ -25,7 +25,7 @@
  },
  {
   "id": "curve",
-  "say": "The curve is not only a picture. It has a text summary, a slider to step through every reading, a table, and it can be played as sound."
+  "say": "The curve is also a text summary, a slider through every reading, a table, and a sound."
  },
  {
   "id": "coach",
@@ -41,7 +41,7 @@
  },
  {
   "id": "tested",
-  "say": "It was tested with a keyboard-only script that finishes both labs using only what the screen reader announces, and with axe-core: no violations. It has not been tested with blind students yet. That is next."
+  "say": "A keyboard-only script finishes both labs using only what the screen reader announces, and axe-core finds no violations. It has not been tested with blind students yet. That is next."
  },
  {
   "id": "close",

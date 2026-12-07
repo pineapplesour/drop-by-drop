@@ -153,8 +153,12 @@ def main():
         # 2 before
         pg.goto(BASE + "before.html"); pg.wait_for_timeout(400)
         def before(tick):
-            wait(4.5, tick)
-            for _ in range(3): key("Tab", tick=tick); wait(0.9, tick)
+            wait(7.5, tick)
+            for _ in range(2): key("Tab", tick=tick); wait(0.5, tick)
+            for _ in range(4): key("Enter", tick=tick); wait(0.5, tick)
+            srt.append((now(), now() + 2.0, "Screen reader: (says nothing)"))
+            st = now()
+            while now() < st + 2.0: cap("(says nothing)", "sr"); tick(); nap()
         narrate("before", before)
         # 3 start
         pg.goto(BASE); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(400)

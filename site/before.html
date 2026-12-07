@@ -12,10 +12,11 @@
   <section class="hero">
     <p class="note"><a href="./">Back to Drop by Drop</a></p>
     <h1>Before: the kind of virtual lab Drop by Drop replaces</h1>
-    <p class="lead">This page is our own mock of a common design, built only for comparison. It is not a copy of any real product. To titrate, you hold the mouse button on the tap and drag it sideways. The only feedback is the flask colour and a curve drawn as a picture.</p>
-    <p class="note">Try it with only a keyboard, or with a screen reader, and compare with the real lab.</p>
+    <p class="lead">This page is our own mock of a pattern we measured in four free online titration simulators (see research/REAL_SIMS.md in the source code). It is not a copy of any product. There is an "Add drop" button you can reach with the keyboard, but the result (pH, colour, curve) is only drawn in a picture, so a screen reader hears nothing.</p>
+    <p class="note">Try it with a screen reader, then try the real lab.</p>
   </section>
-  <div class="card"><canvas id="c" width="720" height="380" class="mock-canvas"></canvas></div>
+  <div class="card"><button type="button" class="btn" id="mock-add">Add drop</button> <button type="button" class="btn ghost" id="mock-reset">Reset</button>
+  <canvas id="c" width="720" height="380" class="mock-canvas"></canvas></div>
 </main>
 <script type="module" src="before.js"></script>
 </body>

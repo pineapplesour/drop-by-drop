@@ -1,7 +1,7 @@
 # Drop by Drop
 
 **A titration lab you can do by keyboard, by ear or by sight.**
-Live: https://drop-by-drop.pages.dev
+Live: https://drop-by-drop-lab.pages.dev
 
 > A learner wants to **do the titration lab and find the concentration of an unknown acid**, but **a virtual lab that needs a mouse drag and a colour change** gets in the way.
 
@@ -49,7 +49,7 @@ Run `python3 e2e/smoke.py http://127.0.0.1:8080/ shots/ axe.min.js` with the sit
 
 ## Run it
 
-Open https://drop-by-drop.pages.dev, or locally: `python3 tools/serve.py 8080` and open http://127.0.0.1:8080/. No build step and no dependencies. Tests: `npm test` (Node 18+).
+Open https://drop-by-drop-lab.pages.dev, or locally: `python3 tools/serve.py 8080` and open http://127.0.0.1:8080/. No build step and no dependencies. Tests: `npm test` (Node 18+).
 
 ## Credits
 

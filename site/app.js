@@ -267,7 +267,7 @@ function download() {
     if (k === "pka" && S.lab !== "vinegar") return;
     lines.push(`${t}: ${S.answers[k] || "-"}${$("#f-" + k).textContent ? "  (" + $("#f-" + k).textContent + ")" : ""}`);
   });
-  lines.push(``, `Made-up unknowns, calculated pH (charge balance at 25 C). https://drop-by-drop.pages.dev`);
+  lines.push(``, `Made-up unknowns, calculated pH (charge balance at 25 C). https://drop-by-drop-lab.pages.dev`);
   const blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `titration-${S.lab}-${S.code}.txt`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

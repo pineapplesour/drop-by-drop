@@ -1,0 +1,14 @@
+[
+ {"id": "title", "say": "Drop by Drop is a chemistry titration lab you can do by keyboard, by ear or by sight. It is built around one learner: a blind student who uses a screen reader."},
+ {"id": "before", "say": "Here is the kind of virtual lab many classes use. You drag a tap with the mouse and watch for pink. With only a keyboard, Tab reaches one link. A screen reader finds a picture with no name. So the blind student watches a partner do the lab."},
+ {"id": "start", "say": "In Drop by Drop, Mina, a made-up student, picks Lab 1 and sample A 1, and presses Start. Listen to her screen reader."},
+ {"id": "rough", "say": "She adds one millilitre at a time. Every reading is spoken, and a tone plays. Higher pitch means higher pH."},
+ {"id": "flash", "say": "Near the end she hears the cue sighted students see: a pink flash that fades. Time for single drops."},
+ {"id": "end", "say": "Drop by drop. Listen for the jump in pitch."},
+ {"id": "curve", "say": "The curve is not only a picture. It has a text summary, a slider to step through every reading, a table, and it can be played as sound."},
+ {"id": "coach", "say": "Then the calculation coach: end point, moles, concentration. If she types millilitres instead of litres, it tells her."},
+ {"id": "result", "say": "Her answer, 0.1252 moles per litre, is within 0.2 percent of the made-up true value for her sample."},
+ {"id": "display", "say": "For low vision: text up to 200 percent and high contrast. For old phones and slow connections: about 46 kilobytes, no account, and it works offline."},
+ {"id": "tested", "say": "How it was tested: a keyboard-only script finishes both labs using only what the screen reader announces, and axe-core finds no violations. It has not yet been tested with blind students. That is the next step."},
+ {"id": "close", "say": "Drop by Drop. One lab, one more door into chemistry."}
+]
